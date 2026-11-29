@@ -2,17 +2,22 @@ import hashlib
 import time
 from functools import wraps
 
-from django.core.cache import cache
 from django.conf import settings
-from django.db import transaction
+from django.core.cache import cache
+from django.db import connection, transaction
 from django.http import JsonResponse
 
 from config.utils import client_ip
 
 
 def _add(key, amount, limit=None):
-    """Change a counter safely. The SQLite IMMEDIATE transaction serialises parallel requests."""
+    """Update shared counters atomically across Django/Vercel instances."""
+    if connection.vendor != "postgresql":
+        raise RuntimeError("Rate-limit counters require PostgreSQL.")
+    lock_id = int.from_bytes(hashlib.blake2b(key.encode(), digest_size=8).digest(), "big", signed=True)
     with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [lock_id])
         count = cache.get(key, 0) + amount
         if limit is not None and count > limit:
             return False
@@ -26,8 +31,7 @@ def _too_many():
 
 
 def rate_limit(scope):
-    """Per visitor IP, per clock hour: FORM_RATE_LIMIT accepted submissions,
-    and five times as many attempts, so typing mistakes don't lock people out."""
+    """Per visitor IP, per clock hour: accepted submissions and bounded attempts."""
     def decorator(view):
         @wraps(view)
         def wrapper(request, *args, **kwargs):

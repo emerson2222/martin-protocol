@@ -1,7 +1,9 @@
-"""Settings. All secrets and environment-specific values come from .env."""
+"""Django settings. Secrets and environment-specific values come from env or .env."""
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,6 +19,7 @@ def load_env(path):
 
 
 load_env(BASE_DIR / ".env")
+load_env(BASE_DIR / ".env.local")
 
 
 def env_bool(name, default=False):
@@ -27,14 +30,26 @@ def env_list(name, default=""):
     return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
 
 
+ON_VERCEL = bool(os.environ.get("VERCEL"))
 DEBUG = env_bool("DEBUG", False)
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if len(SECRET_KEY) < 40:
-    raise ImproperlyConfigured("Set a long random SECRET_KEY in .env (run: python setup_env.py).")
+    raise ImproperlyConfigured("Set a long random SECRET_KEY in the deployment environment or .env.")
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
-SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+VERCEL_HOSTS = [
+    os.environ[name].strip().removeprefix("https://").removeprefix("http://").rstrip("/")
+    for name in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+    if os.environ.get(name)
+]
+ALLOWED_HOSTS = list(dict.fromkeys(env_list("ALLOWED_HOSTS", "127.0.0.1,localhost") + VERCEL_HOSTS))
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    env_list("CSRF_TRUSTED_ORIGINS") + [f"https://{host}" for host in VERCEL_HOSTS]
+))
+SITE_URL = os.environ.get(
+    "SITE_URL",
+    "https://" + (os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") or os.environ.get("VERCEL_URL", ""))
+    if ON_VERCEL else "http://127.0.0.1:8000",
+).rstrip("/")
 # Keep False on test/staging copies so search engines don't index them.
 ALLOW_INDEXING = env_bool("ALLOW_INDEXING", False)
 ADMIN_URL = os.environ.get("ADMIN_URL", "manage-desk/").strip("/") + "/"
@@ -77,18 +92,28 @@ TEMPLATES = [{
     ]},
 }]
 
-DATABASES = {"default": {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": os.environ.get("SQLITE_PATH") or BASE_DIR / "db.sqlite3",
-    "OPTIONS": {
-        "timeout": 20,
-        "transaction_mode": "IMMEDIATE",
-        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
-    },
-}}
+# Use Supabase's PostgreSQL connection string (prefer its transaction pooler on Vercel).
+# No SQLite fallback is intentional: a missing URL should fail early, not silently lose data.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise ImproperlyConfigured("DATABASE_URL is required; configure the Supabase PostgreSQL connection string.")
+if urlparse(DATABASE_URL).scheme not in {"postgres", "postgresql", "postgresql+psycopg"}:
+    raise ImproperlyConfigured("DATABASE_URL must use a PostgreSQL URL; SQLite is not supported.")
+DATABASES = {"default": dj_database_url.parse(
+    DATABASE_URL,
+    conn_max_age=0,
+    conn_health_checks=True,
+    ssl_require=True,
+)}
+DATABASES["default"].setdefault("OPTIONS", {}).update({
+    "connect_timeout": 10,
+    # Keep compatibility with Supabase's transaction pooler and serverless connections.
+    "prepare_threshold": None,
+})
+DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Shared between server processes, so rate limits hold. Create with: manage.py createcachetable
+# Shared across Vercel function instances via Postgres; create once with createcachetable.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}}
 
 AUTHENTICATION_BACKENDS = [
@@ -125,13 +150,48 @@ STORAGES = {
         else "whitenoise.storage.CompressedManifestStaticFilesStorage")},
 }
 
+# Optional persistent uploads through Supabase Storage's S3-compatible API.
+# Create a public bucket and set all five SUPABASE_STORAGE_* values in Vercel.
+STORAGE_BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "").strip()
+STORAGE_ACCESS_KEY = os.environ.get("SUPABASE_STORAGE_ACCESS_KEY_ID", "").strip()
+STORAGE_SECRET_KEY = os.environ.get("SUPABASE_STORAGE_SECRET_ACCESS_KEY", "").strip()
+if any((STORAGE_BUCKET, STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY)):
+    if not all((STORAGE_BUCKET, STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY)):
+        raise ImproperlyConfigured("Set the bucket, access key, and secret key together for Supabase Storage.")
+    STORAGE_ENDPOINT = os.environ.get("SUPABASE_STORAGE_ENDPOINT", "").strip()
+    STORAGE_REGION = os.environ.get("SUPABASE_STORAGE_REGION", "").strip()
+    if not STORAGE_ENDPOINT or not STORAGE_REGION:
+        raise ImproperlyConfigured("Set SUPABASE_STORAGE_ENDPOINT and SUPABASE_STORAGE_REGION from Supabase S3 settings.")
+    STORAGE_HOST = urlparse(STORAGE_ENDPOINT).netloc
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": STORAGE_BUCKET,
+            "access_key": STORAGE_ACCESS_KEY,
+            "secret_key": STORAGE_SECRET_KEY,
+            "endpoint_url": STORAGE_ENDPOINT,
+            "region_name": STORAGE_REGION,
+            "addressing_style": "path",
+            "signature_version": "s3v4",
+            "querystring_auth": False,
+            "custom_domain": f"{STORAGE_HOST}/storage/v1/object/public/{STORAGE_BUCKET}",
+            "url_protocol": "https:",
+            "default_acl": None,
+            "file_overwrite": False,
+        },
+    }
+elif ON_VERCEL:
+    raise ImproperlyConfigured(
+        "Configure a persistent Supabase Storage bucket for admin image uploads before deploying to Vercel."
+    )
+
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024  # non-file request data
 MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
 
 # Public form limits: submissions allowed per visitor IP per hour.
 FORM_RATE_LIMIT = int(os.environ.get("FORM_RATE_LIMIT", "10"))
-# Number of reverse proxies you control in front of Django (0 = none).
-TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
+# Vercel is a trusted reverse proxy; other hosts remain opt-in.
+TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "1" if ON_VERCEL else "0"))
 AXES_CLIENT_IP_CALLABLE = "config.utils.client_ip"
 
 SESSION_COOKIE_HTTPONLY = True
@@ -149,7 +209,7 @@ CSRF_COOKIE_SECURE = HTTPS
 SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "3600")) if HTTPS else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("HSTS_INCLUDE_SUBDOMAINS")
 SECURE_HSTS_PRELOAD = env_bool("HSTS_PRELOAD")
-if env_bool("BEHIND_HTTPS_PROXY"):
+if env_bool("BEHIND_HTTPS_PROXY", ON_VERCEL):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")

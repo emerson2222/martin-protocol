@@ -18,7 +18,8 @@ def invalid(form):
 @rate_limit("booking")
 def book(request):
     form = BookingForm(request.POST)
-    # SQLite IMMEDIATE transaction: availability check and save happen together.
+    # Validate and create inside one database transaction; the unique constraint
+    # remains the final guard against two bookings confirmed for one date.
     with transaction.atomic():
         if not form.is_valid():
             return invalid(form)

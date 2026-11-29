@@ -1,9 +1,12 @@
 .env
+.env.local
+.vercel/
+.venv/
+venv/
 db.sqlite3*
 media/
 staticfiles/
 node_modules/
 __pycache__/
 .vscode
-.env.example
 fixing.txt
