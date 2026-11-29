@@ -1,0 +1,27 @@
+                <section id="about" class="py-14 lg:py-24 bg-white border-t border-borderwarm">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+                    <div class="lg:col-span-6">
+            <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.02em] mb-6">
+              About Us
+            </h2>
+            <div class="font-sans space-y-6 leading-[1.8] text-taupe max-w-[60ch] font-medium text-[17px]">
+              {{ site.about_text|linebreaks }}
+            </div>
+          </div>
+
+                    <div class="lg:col-span-6 flex flex-col gap-3 sm:gap-4">
+
+            {% for stat in stats %}
+            <div class="bg-champagne border border-sand rounded-lg px-5 py-4 sm:px-6 sm:py-5 transition-colors hover:border-gold/60">
+              <div class="font-sans tabular-nums text-[30px] sm:text-[33px] font-bold tracking-[-0.01em] text-obsidian">{{ stat.value }}</div>
+              <p class="font-sans mt-2.5 text-taupe text-[15.5px]">{{ stat.label }}</p>
+            </div>
+            {% endfor %}
+
+          </div>
+
+        </div>
+      </div>
+    </section>

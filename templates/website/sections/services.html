@@ -1,0 +1,52 @@
+                <section id="services" class="py-14 lg:py-24 border-t border-borderwarm bg-paper">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+
+                <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-7">
+          <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.02em]">
+            <span class="relative inline-block text-gold-deep">
+              Services
+              <svg aria-hidden="true" viewBox="0 0 180 14" fill="none" class="w-full h-3 absolute -bottom-1.5 left-0">
+                <path d="M3 10C48 3 125 2 177 8" stroke="#A8874A" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span> we provide</span>
+          </h2>
+          <p class="font-sans mt-5 leading-[1.75] text-taupe max-w-[60ch] mx-auto text-[17px]">
+            {{ site.services_intro }}
+          </p>
+        </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-sand">
+          <div class="pb-5 md:pb-0 md:pr-10 lg:pr-14">
+            {% for group in service_columns.0 %}
+            <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
+            <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
+              {% for service in group.services.all %}
+              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              {% endfor %}
+            </ul>
+            {% endfor %}
+          </div>
+          <div class="py-5 md:py-0 md:px-8 lg:px-10">
+            {% for group in service_columns.1 %}
+            <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
+            <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
+              {% for service in group.services.all %}
+              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              {% endfor %}
+            </ul>
+            {% endfor %}
+          </div>
+          <div class="pt-5 md:pt-0 md:pl-10 lg:pl-14">
+            {% for group in service_columns.2 %}
+            <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
+            <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
+              {% for service in group.services.all %}
+              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              {% endfor %}
+            </ul>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>

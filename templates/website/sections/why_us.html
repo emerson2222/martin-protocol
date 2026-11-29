@@ -1,0 +1,30 @@
+                <section id="why-us" class="py-14 lg:py-24 bg-paper border-t border-borderwarm">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="mb-6">
+          <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.01em] mb-6">
+            Why Choose Martin Protocol?
+          </h2>
+          <p class="font-sans leading-[1.75] text-taupe w-full text-[17px]">
+            {{ site.why_intro }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          {% for tile in why_tiles %}
+          {% if tile.kind == "text" %}
+          <div class="bg-white rounded-xl p-2 shadow-subtle lg:min-h-[170px]">
+            <div class="h-full border border-sand rounded-lg p-[18px] flex flex-col">
+              {% if tile.icon == "shield" %}<svg class="w-7 h-7 text-obsidian" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>{% elif tile.icon == "clock" %}<svg class="w-7 h-7 text-obsidian" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>{% elif tile.icon == "sparkle" %}<svg class="w-7 h-7 text-obsidian" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>{% elif tile.icon == "clipboard" %}<svg class="w-7 h-7 text-obsidian" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>{% endif %}
+              <h3 class="font-sans font-bold text-obsidian mt-5 mb-1.5 text-[15.5px]">{{ tile.title }}</h3>
+              <p class="font-sans leading-[1.75] text-taupe text-[15.5px]">{{ tile.text }}</p>
+            </div>
+          </div>
+          {% else %}
+          <div class="rounded-xl overflow-hidden bg-champagne min-h-[170px] lg:min-h-[170px] h-full">
+            <img src="{{ tile.src }}" data-fallback="https://placehold.co/600x420/F5EFE2/14233F?text=Martin+Protocol" alt="{{ tile.alt_text }}" loading="lazy" class="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-500" />
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,12 @@
+                <section id="gallery" class="py-14 lg:py-24 bg-white border-t border-borderwarm">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+        <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.01em] mb-6">Gallery</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {% for photo in gallery %}
+          <div class="overflow-hidden rounded-xl bg-champagne border border-sand/70 shadow-subtle aspect-[4/3]">
+            <img src="{{ photo.src }}" data-fallback="https://placehold.co/800x600/F5EFE2/14233F?text=VIP+reception" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" class="w-full h-full object-cover object-center hover:scale-[1.03] transition-transform duration-500" />
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>

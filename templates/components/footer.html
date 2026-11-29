@@ -1,0 +1,133 @@
+        <footer id="contact" class="scroll-mt-20 border-t border-borderwarm bg-white pt-8 pb-6">
+    <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+
+            <div class="pb-8 border-b border-sand flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-6 lg:gap-12">
+          <a href="#top" class="group inline-flex flex-col focus:outline-none" aria-label="Martin Protocol home">
+            <span class="font-brand text-[22px] font-extrabold tracking-[0.08em] text-obsidian uppercase whitespace-nowrap leading-none">Martin<span class="text-gold-deep"> Protocol</span></span>
+            <span class="font-sans mt-1.5 text-[11px] font-semibold tracking-[0.24em] text-warmgray uppercase whitespace-nowrap">Events &middot; Hospitality &middot; Detail</span>
+          </a>
+
+          <div>
+            <h3 class="font-sans font-bold text-[15.5px] text-obsidian">Stay in Touch</h3>
+            <p class="font-sans text-[14px] text-taupe mt-1.5">Sign up for protocol insights &amp; seasonal availability</p>
+          </div>
+        </div>
+
+        <form id="newsletterForm" method="post" action="{% url 'api-subscribe' %}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+          {% csrf_token %}
+          <input
+            type="text" name="name" maxlength="100"
+            required
+            placeholder="Your name"
+            aria-label="Your name"
+            class="font-sans rounded-[6px] border border-sand bg-paper px-4 py-2.5 text-[14px] text-obsidian placeholder:text-warmgray/75 focus:border-gold-deep focus:bg-white focus:outline-none sm:w-44"
+          />
+          <input
+            type="email" name="email" maxlength="254"
+            required
+            placeholder="Email address"
+            aria-label="Email address"
+            class="font-sans rounded-[6px] border border-sand bg-paper px-4 py-2.5 text-[14px] text-obsidian placeholder:text-warmgray/75 focus:border-gold-deep focus:bg-white focus:outline-none sm:w-52"
+          />
+          <button
+            type="submit"
+            class="font-sans bg-espresso hover:bg-obsidian text-ivory text-[14px] font-medium tracking-[0.03em] uppercase px-6 py-3 rounded-[6px] transition-colors cursor-pointer shrink-0"
+          >
+            SUBSCRIBE
+          </button>
+          <div class="hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+        </form>
+      </div>
+
+            <div id="newsletterFeedback" class="hidden mt-4 rounded bg-champagne border border-gold/50 px-4 py-2.5 font-sans text-[14px] text-obsidian" role="status">
+        Thank you for subscribing to Martin Protocol updates.
+      </div>
+
+            <div class="py-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 font-sans text-[14px]">
+                <div class="space-y-2.5">
+          <h4 class="font-bold text-obsidian mb-3">Explore</h4>
+          <a href="#top" class="block font-semibold text-gold-deep">Home</a>
+          <a href="#about" class="block text-taupe hover:text-obsidian transition-colors">About Us</a>
+          <a href="#why-us" class="block text-taupe hover:text-obsidian transition-colors">Why Choose Us</a>
+          <button type="button" data-quote class="block text-left text-taupe hover:text-obsidian transition-colors cursor-pointer">Instant Quote</button>
+          <a href="#book" class="block text-taupe hover:text-obsidian transition-colors">Book Services</a>
+        </div>
+
+                <div>
+          <h4 class="font-bold text-obsidian mb-3">Protocol Teams</h4>
+          <ul class="space-y-2.5 text-taupe">
+            <li><button type="button" data-quote data-role="Protocol Officers" class="hover:text-obsidian transition-colors text-left cursor-pointer">VIP Guest Reception</button></li>
+            <li><button type="button" data-quote data-role="Protocol Officers" class="hover:text-obsidian transition-colors text-left cursor-pointer">Diplomatic Protocol</button></li>
+            <li><button type="button" data-quote data-role="VIP Receptionists" class="hover:text-obsidian transition-colors text-left cursor-pointer">Red Carpet Escorts</button></li>
+            <li><button type="button" data-quote data-role="Protocol Officers" class="hover:text-obsidian transition-colors text-left cursor-pointer">VVIP Placement</button></li>
+          </ul>
+        </div>
+
+                <div>
+          <h4 class="font-bold text-obsidian mb-3">Coordination</h4>
+          <ul class="space-y-2.5 text-taupe">
+            <li><button type="button" data-quote data-role="Event Coordinators" class="hover:text-obsidian transition-colors text-left cursor-pointer">Stage &amp; Program Flow</button></li>
+            <li><button type="button" data-quote data-role="Event Coordinators" class="hover:text-obsidian transition-colors text-left cursor-pointer">Keynote Escorts</button></li>
+            <li><button type="button" data-quote data-role="Event Coordinators" class="hover:text-obsidian transition-colors text-left cursor-pointer">Backstage Liaisons</button></li>
+            <li><button type="button" data-quote data-role="Event Coordinators" class="hover:text-obsidian transition-colors text-left cursor-pointer">Farewell Protocol</button></li>
+          </ul>
+        </div>
+
+                <div>
+          <h4 class="font-bold text-obsidian mb-3">Hospitality</h4>
+          <ul class="space-y-2.5 text-taupe">
+            <li><button type="button" data-quote data-role="Check-In & Accreditation" class="hover:text-obsidian transition-colors text-left cursor-pointer">Check-In Desks</button></li>
+            <li><button type="button" data-quote data-role="Check-In & Accreditation" class="hover:text-obsidian transition-colors text-left cursor-pointer">Badge Accreditation</button></li>
+            <li><button type="button" data-quote data-role="VIP Receptionists" class="hover:text-obsidian transition-colors text-left cursor-pointer">Welcome Greeters</button></li>
+            <li><button type="button" data-quote data-role="VIP Receptionists" class="hover:text-obsidian transition-colors text-left cursor-pointer">Hall Ushers</button></li>
+          </ul>
+        </div>
+
+                <div>
+          <h4 class="font-bold text-obsidian mb-3">Occasions</h4>
+          <ul class="space-y-2.5 text-taupe">
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Conferences</a></li>
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Corporate Galas</a></li>
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Weddings</a></li>
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Official Summits</a></li>
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Workshops</a></li>
+          </ul>
+        </div>
+
+                <div>
+          <h4 class="font-bold text-obsidian mb-3">Contact</h4>
+          <ul class="space-y-2.5 text-taupe">
+            <li>{{ site.location }}</li>
+            <li><a href="mailto:{{ site.email }}" class="hover:text-obsidian transition-colors">{{ site.email }}</a></li>
+            <li><a href="tel:{{ site.phone_link }}" class="hover:text-obsidian transition-colors">{{ site.phone }}</a></li>
+            <li><a href="#book" class="text-gold-deep font-semibold hover:text-obsidian transition-colors">Direct Inquiry <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0 inline-block align-[-1.5px]"><path d="M9 4l8 8-8 8"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+
+            <div class="pt-5 border-t border-sand flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-[14px] text-taupe">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-5">
+          <a href="mailto:{{ site.email }}" class="hover:text-obsidian transition-colors">{{ site.email }}</a>
+          <span>{{ site.phone }}</span>
+        </div>
+
+        <div class="text-center">
+          &copy; Martin Protocol {% now "Y" %}. All rights reserved.
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="{{ site.x_url|default:'#top' }}" {% if site.x_url %}rel="noopener" target="_blank"{% endif %} aria-label="X" class="w-7 h-7 rounded-full bg-espresso text-ivory flex items-center justify-center hover:bg-gold-deep transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="{{ site.linkedin_url|default:'#top' }}" {% if site.linkedin_url %}rel="noopener" target="_blank"{% endif %} aria-label="LinkedIn" class="w-7 h-7 rounded-full bg-espresso text-ivory flex items-center justify-center hover:bg-gold-deep transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          </a>
+          <a href="{{ site.instagram_url|default:'#top' }}" {% if site.instagram_url %}rel="noopener" target="_blank"{% endif %} aria-label="Instagram" class="w-7 h-7 rounded-full bg-espresso text-ivory flex items-center justify-center hover:bg-gold-deep transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>

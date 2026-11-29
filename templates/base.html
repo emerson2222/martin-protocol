@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ site.seo_title }}</title>
+  <meta name="description" content="{{ site.seo_description }}" />
+  <meta name="robots" content="{% if allow_indexing %}index, follow, max-image-preview:large{% else %}noindex, nofollow{% endif %}" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ site.brand_name }}" />
+  <meta property="og:locale" content="en_RW" />
+  <meta property="og:title" content="{{ site.seo_title }}" />
+  <meta property="og:description" content="{{ site.seo_description }}" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ share_image }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#122D55" />
+  {% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}" />{% endif %}
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml" />
+  <script type="application/ld+json">{{ json_ld|safe }}</script>
+
+  <!-- Google Fonts: Inter (all text), Montserrat (wordmark), Libre Caslon Text (text-logos + MP monogram only) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  {% block styles %}
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}" />
+  {% endblock %}
+</head>
+<body class="bg-paper text-obsidian font-sans font-medium leading-[1.65] antialiased selection:bg-gold/25 selection:text-obsidian overflow-x-hidden text-[18px]">
+  {% include "components/navbar.html" %}
+  {% block content %}{% endblock %}
+  {% include "components/footer.html" %}
+  {% include "components/instant_quote_modal.html" %}
+  {% block page_scripts %}
+        {{ quote_roles|json_script:"quote-roles" }}
+  {{ unavailable_dates|json_script:"unavailable-dates" }}
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% endblock %}
+</body>
+</html>
