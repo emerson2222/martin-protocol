@@ -1,0 +1,321 @@
+{
+  "hero_images": [
+    {
+      "image_url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Attentive protocol and hospitality team welcoming guests at an upscale venue"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Formal conference and VIP guest reception desk coordination"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Poised event hosts and gala seating preparation"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Refined cocktail and evening reception hospitality detail"
+    }
+  ],
+  "hero_text": "We specialize in VIP guest reception, diplomatic protocol, and calm on-site coordination—personalizing every detail from arrival greetings to seamless program flow for complete peace of mind.",
+  "partners": [
+    {
+      "name": "Kigali Convention Centre",
+      "logo_url": "",
+      "text_style": 1
+    },
+    {
+      "name": "Marriott",
+      "logo_url": "https://cdn.simpleicons.org/marriott/14233F",
+      "text_style": 2
+    },
+    {
+      "name": "Radisson Blu",
+      "logo_url": "",
+      "text_style": 3
+    },
+    {
+      "name": "Serena Hotels",
+      "logo_url": "",
+      "text_style": 4
+    },
+    {
+      "name": "BK Arena",
+      "logo_url": "",
+      "text_style": 5
+    },
+    {
+      "name": "Rwanda Development Board",
+      "logo_url": "",
+      "text_style": 6
+    }
+  ],
+  "occasions": [
+    {
+      "title": "Conferences",
+      "role": "Protocol Officers",
+      "image_url": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=700&q=80",
+      "alt_text": "Executive conferences and keynote auditoriums"
+    },
+    {
+      "title": "Corporate Galas",
+      "role": "VIP Receptionists",
+      "image_url": "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=700&q=80",
+      "alt_text": "Corporate evening galas and awards ceremonies"
+    },
+    {
+      "title": "Weddings",
+      "role": "VIP Receptionists",
+      "image_url": "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=700&q=80",
+      "alt_text": "Elegant wedding ceremonies and reception seating coordination"
+    },
+    {
+      "title": "Official Summits",
+      "role": "Protocol Officers",
+      "image_url": "https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?auto=format&fit=crop&w=700&q=80",
+      "alt_text": "Official gatherings, diplomatic receptions, and institutional ceremonies"
+    },
+    {
+      "title": "All Occasions",
+      "role": "Event Coordinators",
+      "image_url": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=700&q=80",
+      "alt_text": "Private celebrations, workshops, and bespoke hospitality occasions"
+    }
+  ],
+  "about_text": "At Martin Protocol, our journey began with a clear commitment to bringing poised, dignified hospitality to Rwanda’s most distinguished gatherings. From international summits and executive forums in Kigali to landmark weddings and private celebrations, we orchestrate every arrival and seating arrangement with quiet precision.\n\nWe take pride in fielding a disciplined roster of trained protocol officers, VIP receptionists, accreditation specialists, and floor coordinators. Our team works seamlessly alongside event organizers so hosts remain present with their guests while every transition runs effortlessly on schedule.",
+  "stats": [
+    {
+      "value": "150+ EVENTS",
+      "label": "Executed across Kigali & beyond"
+    },
+    {
+      "value": "50,000+",
+      "label": "Guests warmly received"
+    },
+    {
+      "value": "100%",
+      "label": "Dedicated protocol supervision"
+    }
+  ],
+  "services_intro": "We provide professional, thoroughly briefed protocol and hospitality personnel across Rwanda, delivering refined guest solutions for corporate events, summits, and private celebrations.",
+  "service_groups": [
+    {
+      "title": "VIP & Protocol Teams",
+      "column": 1,
+      "services": [
+        {
+          "role": "Protocol Officers",
+          "occasion": "",
+          "name": "VIP Guest Reception"
+        },
+        {
+          "role": "Protocol Officers",
+          "occasion": "",
+          "name": "Diplomatic & Official Protocol"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Red Carpet & Arrival Escorts"
+        },
+        {
+          "role": "Protocol Officers",
+          "occasion": "",
+          "name": "Seating & VVIP Placement"
+        }
+      ]
+    },
+    {
+      "title": "Registration & Access",
+      "column": 1,
+      "services": [
+        {
+          "role": "Check-In & Accreditation",
+          "occasion": "",
+          "name": "Check-In & Accreditation Desks"
+        },
+        {
+          "role": "Check-In & Accreditation",
+          "occasion": "",
+          "name": "Guest List & Badge Control"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Welcome Greeters"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Usher & Hall Direction"
+        }
+      ]
+    },
+    {
+      "title": "Event Coordination",
+      "column": 2,
+      "services": [
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Stage & Program Flow Support"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Keynote & Panelist Escorts"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Crowd & Transition Management"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Backstage & Floor Liaisons"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Gift & Award Presentation"
+        },
+        {
+          "role": "Protocol Officers",
+          "occasion": "",
+          "name": "Departure & Farewell Coordination"
+        }
+      ]
+    },
+    {
+      "title": "Occasions",
+      "column": 3,
+      "services": [
+        {
+          "role": "Protocol Officers",
+          "occasion": "Conferences & Summits",
+          "name": "Conferences & Summits"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "Corporate Galas",
+          "name": "Corporate Galas"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "Weddings & Receptions",
+          "name": "Weddings & Receptions"
+        },
+        {
+          "role": "Protocol Officers",
+          "occasion": "Official State Gatherings",
+          "name": "Official State Gatherings"
+        },
+        {
+          "role": "Check-In & Accreditation",
+          "occasion": "Workshops & Seminars",
+          "name": "Workshops & Seminars"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "Private Celebrations",
+          "name": "Private Celebrations"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "Cultural & Gala Nights",
+          "name": "Cultural & Gala Nights"
+        }
+      ]
+    }
+  ],
+  "why_intro": "Turn your event into a composed, memorable experience with Rwanda’s dedicated protocol and guest management specialists. Every detail is briefed in advance so your guests feel effortlessly welcomed, whether it is a state gathering or an intimate celebration. Let us handle the details so you can focus on enjoying your own occasion.",
+  "why_tiles": [
+    {
+      "kind": "text",
+      "icon": "shield",
+      "title": "Trained Protocol Officers",
+      "text": "Carefully vetted, bilingual protocol specialists trained in diplomatic precedence, VIP escort etiquette, and formal event conduct."
+    },
+    {
+      "kind": "photo",
+      "image_url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Gala seating preparation"
+    },
+    {
+      "kind": "text",
+      "icon": "clock",
+      "title": "Calm Precision & Etiquette",
+      "text": "Discreet floor supervision, synchronized cueing, and graceful crowd flow that keep high-stakes timelines running without friction."
+    },
+    {
+      "kind": "photo",
+      "image_url": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Evening reception hospitality"
+    },
+    {
+      "kind": "photo",
+      "image_url": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Formal banquet table setting"
+    },
+    {
+      "kind": "text",
+      "icon": "sparkle",
+      "title": "Tailored Guest Experience",
+      "text": "Bespoke staffing plans adapted to your venue layout, guest profile, and cultural traditions, whether 40 VIPs or 2,000 delegates."
+    },
+    {
+      "kind": "photo",
+      "image_url": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Celebration hospitality detail"
+    },
+    {
+      "kind": "text",
+      "icon": "clipboard",
+      "title": "Briefed Before Every Event",
+      "text": "Every team member receives the run of show, seating plan, and VIP details in advance, so each guest is greeted with confidence."
+    }
+  ],
+  "gallery": [
+    {
+      "image_url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "VIP reception"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Conference coordination"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Gala seating"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Evening reception"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Executive conference"
+    },
+    {
+      "image_url": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80",
+      "alt_text": "Wedding reception"
+    }
+  ],
+  "event_types": [
+    "Conference & Summit",
+    "Corporate Gala",
+    "Wedding & Reception",
+    "Official State Gathering",
+    "Workshop & Seminar",
+    "Private Celebration"
+  ],
+  "regions": [
+    "Kigali City",
+    "Musanze",
+    "Rubavu",
+    "Huye",
+    "Rusizi",
+    "Other / Custom Venue"
+  ]
+}
