@@ -31,7 +31,9 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="staffrole",
             name="code",
-            field=models.SlugField(blank=True, default="", max_length=100),
+            # Avoid PostgreSQL creating a pattern_ops index here and then again
+            # when AlterField adds the final unique constraint below.
+            field=models.SlugField(blank=True, db_index=False, default="", max_length=100),
             preserve_default=False,
         ),
         migrations.RunPython(populate_staff_role_codes, migrations.RunPython.noop),
