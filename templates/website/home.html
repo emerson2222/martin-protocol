@@ -18,5 +18,5 @@
 {% block page_scripts %}
   {{ quote_roles|json_script:"quote-roles" }}
   {{ unavailable_dates|json_script:"unavailable-dates" }}
-  <script src="{% static 'js/site.js' %}" defer></script>
+  <script type="module" src="{% static 'js/main.js' %}"></script>
 {% endblock %}

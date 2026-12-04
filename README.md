@@ -69,7 +69,7 @@ Vercel detects this Django project from `manage.py` and `WSGI_APPLICATION`. `con
 
 A new request does not block its date. A date shows as unavailable once a booking is **Confirmed** or you add it under **Unavailable dates**. Only one booking per date can be confirmed.
 
-Headings, button labels, drop-down menus, footer link columns, and the closing banner remain in `templates/website/home.html`. If you rename staff positions, update the corresponding `data-role` values in that template. For staff accounts, enable **Staff status** and add the *Booking staff* or *Content editors* group.
+Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. If you rename staff positions, update the corresponding `data-role` values in those templates. For staff accounts, enable **Staff status** and add the *Booking staff* or *Content editors* group.
 
 ## Email alerts
 
@@ -84,7 +84,7 @@ npm install
 npm run build
 ```
 
-Keep JavaScript in `static/js/site.js`. The security policy blocks inline scripts and `onclick=`. A strict policy also blocks new outside scripts until they are allowed in `config/middleware.py`.
+Keep browser code in `static/js/` as native ES modules: `main.js` initializes the feature modules, while navigation, booking, quote, calendar, newsletter and shared DOM/request helpers live in focused files. `templates/base.html` loads the module entry point with `type="module"`; no bundler is required. The security policy blocks inline scripts and `onclick=`. A strict policy also blocks new outside scripts until they are allowed in `config/middleware.py`.
 
 ## Tests and checks
 
