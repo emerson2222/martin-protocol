@@ -7,10 +7,16 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         booking, _ = Group.objects.get_or_create(name="Booking staff")
-        codes = [f"{a}_{m}" for m in ("booking", "quoterequest", "subscriber") for a in ("view", "change")]
+        codes = [f"{a}_{m}" for m in ("booking", "quoterequest") for a in ("view", "change")]
         codes += [f"{a}_blockeddate" for a in ("view", "add", "change", "delete")]
         codes += ["add_booking", "view_quoteline", "view_eventtype", "view_region"]
         booking.permissions.set(Permission.objects.filter(content_type__app_label="bookings", codename__in=codes))
         editors, _ = Group.objects.get_or_create(name="Content editors")
-        editors.permissions.set(Permission.objects.filter(content_type__app_label="website"))
+        editor_models = ("sitesettings", "heroimage", "galleryimage", "partner", "occasioncard", "stat",
+                         "servicegroup", "service", "whytile")
+        editor_codes = [f"{action}_{model}" for model in editor_models for action in ("view", "add", "change", "delete")]
+        editor_codes.remove("delete_sitesettings")
+        editor_permissions = Permission.objects.filter(
+            content_type__app_label="website", codename__in=editor_codes)
+        editors.permissions.set(editor_permissions)
         self.stdout.write(self.style.SUCCESS("Staff groups are ready."))

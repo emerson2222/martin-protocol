@@ -30,7 +30,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The `migrate` command installs the Django tables and seeds the approved website content. The cache table stores shared form rate limits and must be created once per Supabase database. The admin URL is the private path shown by `setup_env.py` and stored as `ADMIN_URL`.
+The `migrate` command installs the Django tables and seeds the approved website content. The cache table stores shared form rate limits and must be created once per Supabase database. The configurable admin URL is the path shown by `setup_env.py` and stored as `ADMIN_URL`; it is not a substitute for Django authentication, staff status, or model permissions.
 
 Never commit or share `.env`, database URLs, Django keys, or Supabase S3 secrets.
 
@@ -52,7 +52,7 @@ Vercel detects this Django project from `manage.py` and `WSGI_APPLICATION`. `con
 4. Deploy from Vercel. Vercel runs the Django app as a Python Function and collects the configured static files. Verify `/`, `/sitemap.xml`, the private admin URL, and a test image upload. Add the deployed domain to `ALLOWED_HOSTS` only if it is not represented by Vercel's `VERCEL_URL` or `VERCEL_PROJECT_PRODUCTION_URL` environment variables.
 5. Configure email variables if booking alerts should reach a real inbox. Without `EMAIL_HOST` and `NOTIFY_EMAILS`, requests remain visible in the admin but no email is sent. Set `ALLOW_INDEXING=True` only after the real production content and domain are ready.
 
-`SECURE_SSL_REDIRECT`, secure cookies, and HTTPS proxy awareness are enabled for Vercel. The per-IP controls trust Vercel's forwarded-client-IP header by default; on other hosts, set `TRUSTED_PROXY_COUNT` only to the number of proxies you control.
+Vercel deployments must keep `DEBUG` disabled and use HTTPS redirects, secure session/CSRF cookies, and trusted forwarded-protocol handling; these controls are enforced by settings. HSTS defaults to one year on Vercel, while `HSTS_INCLUDE_SUBDOMAINS` and `HSTS_PRELOAD` stay opt-in. Keep exact hostnames in `ALLOWED_HOSTS` (wildcards are rejected). The per-IP controls trust one Vercel proxy hop by default; on other hosts, set `TRUSTED_PROXY_COUNT` only to the number of proxies you control. Create the shared cache table before enabling traffic so admin and public form rate limits can operate.
 
 ## What you manage in the admin
 
@@ -69,7 +69,7 @@ Vercel detects this Django project from `manage.py` and `WSGI_APPLICATION`. `con
 
 A new request does not block its date. A date shows as unavailable once a booking is **Confirmed** or you add it under **Unavailable dates**. Only one booking per date can be confirmed.
 
-Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. If you rename staff positions, update the corresponding `data-role` values in those templates. For staff accounts, enable **Staff status** and add the *Booking staff* or *Content editors* group.
+Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. Role-backed quote triggers use related role IDs; static navigation/footer presets resolve IDs from each role's read-only stable code, so renaming a staff position does not require template edits. For staff accounts, enable **Staff status** and add only the *Booking staff* or *Content editors* group needed for their duties; do not grant superuser status for routine work. Booking staff can process bookings and quotes but cannot export or edit newsletter subscribers; content editors can manage website content but cannot access booking/customer records or delete the singleton site settings. Re-run `python manage.py setup_roles` after changing the default group permission policy.
 
 ## Email alerts
 

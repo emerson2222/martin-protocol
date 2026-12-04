@@ -1,5 +1,6 @@
 """Django settings. Secrets and environment-specific values come from env or .env."""
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -30,8 +31,10 @@ def env_list(name, default=""):
     return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
 
 
-ON_VERCEL = bool(os.environ.get("VERCEL"))
+ON_VERCEL = env_bool("VERCEL", False)
 DEBUG = env_bool("DEBUG", False)
+if ON_VERCEL and DEBUG:
+    raise ImproperlyConfigured("DEBUG must be disabled on Vercel deployments.")
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if len(SECRET_KEY) < 40:
     raise ImproperlyConfigured("Set a long random SECRET_KEY in the deployment environment or .env.")
@@ -42,6 +45,8 @@ VERCEL_HOSTS = [
     if os.environ.get(name)
 ]
 ALLOWED_HOSTS = list(dict.fromkeys(env_list("ALLOWED_HOSTS", "127.0.0.1,localhost") + VERCEL_HOSTS))
+if any("*" in host or host.startswith(".") for host in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("Wildcard ALLOWED_HOSTS entries are not permitted; use explicit hostnames.")
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
     env_list("CSRF_TRUSTED_ORIGINS") + [f"https://{host}" for host in VERCEL_HOSTS]
 ))
@@ -52,7 +57,10 @@ SITE_URL = os.environ.get(
 ).rstrip("/")
 # Keep False on test/staging copies so search engines don't index them.
 ALLOW_INDEXING = env_bool("ALLOW_INDEXING", False)
-ADMIN_URL = os.environ.get("ADMIN_URL", "manage-desk/").strip("/") + "/"
+ADMIN_PATH = os.environ.get("ADMIN_URL", "manage-desk/").strip("/")
+if not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", ADMIN_PATH):
+    raise ImproperlyConfigured("ADMIN_URL must be a non-empty path using letters, numbers, '_' or '-'.")
+ADMIN_URL = ADMIN_PATH + "/"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -191,7 +199,12 @@ MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
 # Public form limits: submissions allowed per visitor IP per hour.
 FORM_RATE_LIMIT = int(os.environ.get("FORM_RATE_LIMIT", "10"))
 # Vercel is a trusted reverse proxy; other hosts remain opt-in.
-TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "1" if ON_VERCEL else "0"))
+try:
+    TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "1" if ON_VERCEL else "0"))
+except ValueError as exc:
+    raise ImproperlyConfigured("TRUSTED_PROXY_COUNT must be a non-negative integer.") from exc
+if TRUSTED_PROXY_COUNT < 0 or (ON_VERCEL and TRUSTED_PROXY_COUNT == 0):
+    raise ImproperlyConfigured("TRUSTED_PROXY_COUNT must be positive on Vercel and non-negative elsewhere.")
 AXES_CLIENT_IP_CALLABLE = "config.utils.client_ip"
 
 SESSION_COOKIE_HTTPONLY = True
@@ -202,14 +215,14 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
-HTTPS = env_bool("HTTPS", not DEBUG)
+HTTPS = ON_VERCEL or env_bool("HTTPS", not DEBUG)
 SECURE_SSL_REDIRECT = HTTPS
 SESSION_COOKIE_SECURE = HTTPS
 CSRF_COOKIE_SECURE = HTTPS
-SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "3600")) if HTTPS else 0
+SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "31536000" if ON_VERCEL else "3600")) if HTTPS else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("HSTS_INCLUDE_SUBDOMAINS")
 SECURE_HSTS_PRELOAD = env_bool("HSTS_PRELOAD")
-if env_bool("BEHIND_HTTPS_PROXY", ON_VERCEL):
+if ON_VERCEL or env_bool("BEHIND_HTTPS_PROXY"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")

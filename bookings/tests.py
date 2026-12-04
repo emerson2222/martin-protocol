@@ -182,6 +182,121 @@ class SiteAndAdminTests(Base):
         r = self.client.post(base + "bookings/booking/", {**data, "action": "export"})
         self.assertIn("'=HYPERLINK(1)", r.content.decode())
 
+    def test_customer_cannot_enter_admin(self):
+        from django.conf import settings
+        user = User.objects.create_user("customer", password="valid-test-password")
+        self.client.force_login(user)
+        response = self.client.get(f"/{settings.ADMIN_URL}bookings/booking/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login/", response.url)
+
+    def test_staff_group_permissions_are_explicit_and_separated(self):
+        call_command("setup_roles", stdout=io.StringIO())
+        booking_expected = {
+            ("bookings", f"{action}_{model}")
+            for model in ("booking", "quoterequest")
+            for action in ("view", "change")
+        }
+        booking_expected |= {
+            ("bookings", f"{action}_blockeddate") for action in ("view", "add", "change", "delete")
+        }
+        booking_expected |= {
+            ("bookings", code) for code in ("add_booking", "view_quoteline", "view_eventtype", "view_region")
+        }
+        editor_models = ("sitesettings", "heroimage", "galleryimage", "partner", "occasioncard", "stat",
+                         "servicegroup", "service", "whytile")
+        editor_expected = {
+            ("website", f"{action}_{model}")
+            for model in editor_models for action in ("view", "add", "change", "delete")
+        } - {("website", "delete_sitesettings")}
+
+        def assigned(group_name):
+            return set(Group.objects.get(name=group_name).permissions.values_list(
+                "content_type__app_label", "codename"))
+
+        self.assertEqual(assigned("Booking staff"), booking_expected)
+        self.assertEqual(assigned("Content editors"), editor_expected)
+        self.assertFalse(any(app == "website" for app, _ in booking_expected))
+        self.assertFalse(any(app == "bookings" for app, _ in editor_expected))
+
+    def test_booking_staff_crud_boundaries_and_custom_actions(self):
+        from django.conf import settings
+
+        call_command("setup_roles", stdout=io.StringIO())
+        self.client.post("/api/bookings/", self.booking_data())
+        user = User.objects.create_user("bookingstaff", password="valid-test-password", is_staff=True)
+        user.groups.add(Group.objects.get(name="Booking staff"))
+        base = f"/{settings.ADMIN_URL}"
+        self.client.force_login(user)
+
+        booking = Booking.objects.get()
+        self.assertEqual(self.client.get(base + "bookings/booking/").status_code, 200)
+        self.assertEqual(self.client.get(base + "bookings/booking/add/").status_code, 200)
+        self.assertEqual(self.client.get(base + f"bookings/booking/{booking.pk}/change/").status_code, 200)
+        self.assertEqual(self.client.get(base + f"bookings/booking/{booking.pk}/delete/").status_code, 403)
+        for model in ("booking", "quoterequest"):
+            self.assertTrue(user.has_perm(f"bookings.view_{model}"))
+            self.assertTrue(user.has_perm(f"bookings.change_{model}"))
+            self.assertFalse(user.has_perm(f"bookings.delete_{model}"))
+        self.assertFalse(user.has_perm("bookings.view_subscriber"))
+        self.assertFalse(user.has_perm("bookings.change_subscriber"))
+        self.assertEqual(self.client.get(base + "bookings/subscriber/").status_code, 403)
+        self.assertFalse(user.has_perm("website.change_sitesettings"))
+        for action in ("confirm", "mark_contacted", "cancel", "export"):
+            self.assertTrue(user.has_perm("bookings.change_booking"))
+            response = self.client.post(base + "bookings/booking/", {
+                "action": action, "_selected_action": [booking.pk],
+            })
+            self.assertNotEqual(response.status_code, 500)
+
+    def test_content_editors_can_manage_site_content_not_customer_data(self):
+        from django.conf import settings
+        from website.models import Partner
+
+        call_command("setup_roles", stdout=io.StringIO())
+        user = User.objects.create_user("editor", password="valid-test-password", is_staff=True)
+        user.groups.add(Group.objects.get(name="Content editors"))
+        base = f"/{settings.ADMIN_URL}"
+        self.client.force_login(user)
+
+        partner = Partner.objects.create(name="Test partner", logo_url="https://example.com/logo.png")
+        self.assertEqual(self.client.get(base + "website/partner/").status_code, 200)
+        self.assertEqual(self.client.get(base + "website/partner/add/").status_code, 200)
+        self.assertEqual(self.client.get(base + f"website/partner/{partner.pk}/change/").status_code, 200)
+        self.assertEqual(self.client.get(base + f"website/partner/{partner.pk}/delete/").status_code, 200)
+        self.assertEqual(self.client.get(base + "website/sitesettings/").status_code, 200)
+        site_settings = SiteSettings.objects.get()
+        self.assertEqual(self.client.get(base + f"website/sitesettings/{site_settings.pk}/delete/").status_code, 403)
+        self.assertFalse(user.has_perm("website.delete_sitesettings"))
+        self.assertTrue(user.has_perm("website.change_sitesettings"))
+        for model in ("booking", "quoterequest", "subscriber"):
+            self.assertFalse(user.has_perm(f"bookings.view_{model}"))
+            self.assertFalse(user.has_perm(f"bookings.change_{model}"))
+            self.assertEqual(self.client.get(base + f"bookings/{model}/").status_code, 403)
+
+    def test_custom_admin_path_login_logout_and_csrf(self):
+        from django.conf import settings
+
+        base = f"/{settings.ADMIN_URL}"
+        login_url = base + "login/"
+        password = "a-strong-test-password-123"
+        User.objects.create_superuser("adminauth", "adminauth@example.com", password)
+
+        csrf_client = Client(enforce_csrf_checks=True)
+        self.assertEqual(csrf_client.post(login_url, {
+            "username": "adminauth", "password": password,
+        }).status_code, 403)
+
+        response = self.client.post(login_url, {
+            "username": "adminauth", "password": password, "next": base,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(base).status_code, 200)
+        self.client.post(base + "logout/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.client.get(base + "bookings/booking/").status_code, 302)
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+
     def test_view_only_staff_cannot_confirm_or_export(self):
         from django.conf import settings
         from django.contrib.auth.models import Permission
