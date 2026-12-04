@@ -134,3 +134,4 @@ admin.site.register(Region, OptionAdmin)
 class StaffRoleAdmin(OptionAdmin):
     list_display = ["name", "hourly_rate", "default_staff", "default_hours", "order", "is_active"]
     list_editable = ["hourly_rate", "order", "is_active"]
+    readonly_fields = ["code"]

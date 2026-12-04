@@ -1,9 +1,11 @@
+import re
+
 from django.test import TestCase
 
 from bookings.models import StaffRole
 
-from .models import Service, ServiceGroup
-from .selectors import get_active_quote_roles, get_homepage_service_data
+from .models import OccasionCard, Service, ServiceGroup
+from .selectors import get_homepage_quote_data, get_homepage_service_data
 
 
 class HomepageSelectorTests(TestCase):
@@ -14,6 +16,10 @@ class HomepageSelectorTests(TestCase):
         right = ServiceGroup.objects.create(title="Selector right", column=3)
         Service.objects.create(group=left, name="Selector schema service", role=cls.role)
         Service.objects.create(group=right, name="Selector right-only service", role=cls.role)
+        OccasionCard.objects.create(
+            title="Selector occasion", alt_text="Selector image", image_url="https://example.com/image.jpg",
+            role=cls.role,
+        )
 
     def test_service_data_uses_prefetch_and_excludes_right_column_from_schema(self):
         with self.assertNumQueries(2):
@@ -31,10 +37,55 @@ class HomepageSelectorTests(TestCase):
         self.assertNotIn("Selector right-only service", data.schema_service_names)
         self.assertEqual(len(data.columns), 3)
 
-    def test_quote_role_data_is_loaded_in_one_query(self):
+    def test_quote_data_and_role_ids_are_loaded_in_one_query(self):
         with self.assertNumQueries(1):
-            roles = get_active_quote_roles()
+            data = get_homepage_quote_data()
 
-        role = next(role for role in roles if role["id"] == self.role.pk)
+        role = next(role for role in data.positions if role["id"] == self.role.pk)
         self.assertEqual(role["name"], "Selector test role")
         self.assertEqual(role["rate"], self.role.hourly_rate)
+        self.assertEqual(data.role_ids_by_code["selector_test_role"], self.role.pk)
+
+    def test_homepage_model_bound_triggers_use_related_role_ids(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn(f'data-role-id="{self.role.pk}"', html)
+        self.assertIn("Selector schema service", html)
+        self.assertIn("Selector occasion", html)
+        self.assertNotIn('data-role="', html)
+
+    def test_static_navigation_and_footer_triggers_survive_role_rename(self):
+        role = StaffRole.objects.get(name="Protocol Officers")
+        original_code = role.code
+        role.name = "Renamed protocol team"
+        role.save(update_fields=["name"])
+        role.refresh_from_db()
+
+        self.assertEqual(role.code, original_code)
+        response = self.client.get("/")
+        html = response.content.decode()
+        self.assertRegex(
+            html,
+            re.compile(rf'<button type="button" data-quote data-role-id="{role.pk}"[^>]*>VIP &amp; Diplomatic Protocol'),
+        )
+        self.assertRegex(
+            html,
+            re.compile(rf'<button type="button" data-quote data-role-id="{role.pk}"[^>]*>Diplomatic Protocol'),
+        )
+        self.assertIn("Renamed protocol team", html)
+        self.assertNotIn('data-role="Protocol Officers"', html)
+
+    def test_inactive_or_deleted_roles_are_omitted_from_quote_choices(self):
+        role = StaffRole.objects.get(name="Protocol Officers")
+        stable_code = role.code.replace("-", "_")
+        role.is_active = False
+        role.save(update_fields=["is_active"])
+
+        inactive_data = get_homepage_quote_data()
+        self.assertNotIn(stable_code, inactive_data.role_ids_by_code)
+        self.assertNotIn(role.pk, [position["id"] for position in inactive_data.positions])
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+        role.delete()
+        self.assertEqual(self.client.get("/").status_code, 200)

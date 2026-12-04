@@ -101,17 +101,21 @@ function adjustDays(delta) {
   recalculateQuote();
 }
 
-export function openQuoteModal(presetRoleName, presetOccasion) {
+export function openQuoteModal(presetRoleId, presetOccasion) {
   const modal = document.getElementById('instantQuoteModal');
   const badge = document.getElementById('quoteOccasionBadge');
   if (!modal || !badge) return;
 
-  if (presetRoleName) {
-    quoteState.positions.forEach((position) => {
-      if (position.name.toLowerCase() === presetRoleName.toLowerCase()) position.checked = true;
-    });
-    renderQuotePositions();
-    recalculateQuote();
+  if (presetRoleId !== undefined && presetRoleId !== null && presetRoleId !== '') {
+    const roleId = Number(presetRoleId);
+    if (Number.isSafeInteger(roleId) && roleId > 0) {
+      const position = quoteState.positions.find((candidate) => Number(candidate.id) === roleId);
+      if (position) {
+        position.checked = true;
+        renderQuotePositions();
+        recalculateQuote();
+      }
+    }
   }
 
   quoteState.occasion = presetOccasion || '';
@@ -235,7 +239,7 @@ export function initQuote() {
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-quote]');
     if (trigger) {
-      openQuoteModal(trigger.dataset.role, trigger.dataset.occasion);
+      openQuoteModal(trigger.dataset.roleId, trigger.dataset.occasion);
       return;
     }
     const actionElement = event.target.closest('[data-action]');

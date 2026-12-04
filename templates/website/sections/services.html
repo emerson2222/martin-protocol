@@ -22,7 +22,7 @@
             <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
             <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
               {% for service in group.services.all %}
-              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              <li><button type="button" data-quote data-role-id="{{ service.role_id|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
               {% endfor %}
             </ul>
             {% endfor %}
@@ -32,7 +32,7 @@
             <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
             <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
               {% for service in group.services.all %}
-              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              <li><button type="button" data-quote data-role-id="{{ service.role_id|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
               {% endfor %}
             </ul>
             {% endfor %}
@@ -42,7 +42,7 @@
             <h3 class="{% if forloop.first %}font-sans font-bold text-obsidian mb-3 text-[15.5px]{% else %}font-sans font-bold text-obsidian mt-5 mb-3 text-[15.5px]{% endif %}">{{ group.title }}</h3>
             <ul class="font-sans space-y-2 text-taupe text-[15.5px]">
               {% for service in group.services.all %}
-              <li><button type="button" data-quote data-role="{{ service.role.name|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
+              <li><button type="button" data-quote data-role-id="{{ service.role_id|default:'' }}" data-occasion="{{ service.occasion }}" class="hover:text-gold-deep transition-colors text-left cursor-pointer">{{ service.name }}</button></li>
               {% endfor %}
             </ul>
             {% endfor %}

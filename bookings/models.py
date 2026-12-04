@@ -5,6 +5,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.text import slugify
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -44,6 +45,7 @@ class Region(Option):
 
 
 class StaffRole(Option):
+    code = models.SlugField(max_length=100, unique=True, blank=True, editable=False)
     hourly_rate = models.PositiveIntegerField("Hourly rate per person (USD)",
                                               validators=[MaxValueValidator(10000)])
     default_staff = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(100)])
@@ -53,6 +55,19 @@ class StaffRole(Option):
 
     class Meta(Option.Meta):
         verbose_name = "Staff position & rate"
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            base = slugify(self.name)[:100] or "role"
+            self.code = base
+            suffix = 2
+            while type(self).objects.filter(code=self.code).exclude(pk=self.pk).exists():
+                marker = f"-{suffix}"
+                self.code = f"{base[:100 - len(marker)]}{marker}"
+                suffix += 1
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"code"}
+        super().save(*args, **kwargs)
 
 
 class BlockedDate(models.Model):

@@ -13,7 +13,7 @@ from bookings.models import EventType, Region
 from bookings.services import unavailable_dates
 
 from .models import GalleryImage, HeroImage, OccasionCard, Partner, SiteSettings, Stat, WhyTile
-from .selectors import get_active_quote_roles, get_homepage_service_data
+from .selectors import get_homepage_quote_data, get_homepage_service_data
 
 
 def structured_data(site, services):
@@ -49,6 +49,7 @@ def structured_data(site, services):
 def home(request):
     site = SiteSettings.load()
     service_data = get_homepage_service_data()
+    quote_data = get_homepage_quote_data()
     active = {"is_active": True}
     return render(request, "website/home.html", {
         "site": site,
@@ -66,7 +67,8 @@ def home(request):
         "event_types": EventType.objects.filter(is_active=True),
         "regions": Region.objects.filter(is_active=True),
         "booking_form": BookingForm(),
-        "quote_roles": get_active_quote_roles(),
+        "quote_roles": quote_data.positions,
+        "quote_role_ids_by_code": quote_data.role_ids_by_code,
         "unavailable_dates": unavailable_dates(),
     })
 

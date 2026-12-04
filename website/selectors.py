@@ -12,6 +12,11 @@ class HomepageServiceData(NamedTuple):
     schema_service_names: list[str]
 
 
+class HomepageQuoteData(NamedTuple):
+    positions: list[dict[str, object]]
+    role_ids_by_code: dict[str, int]
+
+
 def get_homepage_service_data() -> HomepageServiceData:
     """Load active service groups once, with the services/roles used by the template."""
     groups = list(ServiceGroup.objects.filter(is_active=True).prefetch_related(
@@ -29,9 +34,10 @@ def get_homepage_service_data() -> HomepageServiceData:
     return HomepageServiceData(columns, schema_service_names)
 
 
-def get_active_quote_roles() -> list[dict[str, object]]:
-    """Return the JSON-safe role data used to initialize the homepage quote calculator."""
-    return [
+def get_homepage_quote_data() -> HomepageQuoteData:
+    """Return quote positions and IDs for active roles in one query."""
+    roles = list(StaffRole.objects.filter(is_active=True))
+    positions = [
         {
             "id": role.pk,
             "name": role.name,
@@ -41,5 +47,7 @@ def get_active_quote_roles() -> list[dict[str, object]]:
             "checked": role.selected_by_default,
             "tooltip": role.tooltip,
         }
-        for role in StaffRole.objects.filter(is_active=True)
+        for role in roles
     ]
+    role_ids_by_code = {role.code.replace("-", "_"): role.pk for role in roles}
+    return HomepageQuoteData(positions, role_ids_by_code)

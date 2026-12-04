@@ -9,7 +9,7 @@
           {% for card in occasions %}
           <button
             type="button"
-            data-quote data-role="{{ card.role.name|default:'' }}" data-occasion="{{ card.title }}"
+            data-quote data-role-id="{{ card.role_id|default:'' }}" data-occasion="{{ card.title }}"
             class="group relative overflow-hidden rounded-[14px] aspect-[268/384] bg-espresso text-left shadow-subtle focus:outline-none cursor-pointer"
           >
             <img
