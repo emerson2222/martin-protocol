@@ -1,7 +1,6 @@
 import json
 
 from django.conf import settings
-from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.templatetags.static import static
@@ -10,11 +9,11 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_safe
 
 from bookings.forms import BookingForm
-from bookings.models import EventType, Region, StaffRole
+from bookings.models import EventType, Region
 from bookings.services import unavailable_dates
 
-from .models import (GalleryImage, HeroImage, OccasionCard, Partner, Service, ServiceGroup,
-                     SiteSettings, Stat, WhyTile)
+from .models import GalleryImage, HeroImage, OccasionCard, Partner, SiteSettings, Stat, WhyTile
+from .selectors import get_active_quote_roles, get_homepage_service_data
 
 
 def structured_data(site, services):
@@ -49,31 +48,25 @@ def structured_data(site, services):
 @never_cache
 def home(request):
     site = SiteSettings.load()
-    groups = list(ServiceGroup.objects.filter(is_active=True).prefetch_related(
-        Prefetch("services", queryset=Service.objects.filter(is_active=True).select_related("role"))))
-    columns = [[g for g in groups if g.column == n] for n in (1, 2, 3)]
-    names = [s.name for g in groups if g.column != 3 for s in g.services.all()]
-    roles = [{"id": r.pk, "name": r.name, "rate": r.hourly_rate, "staff": r.default_staff,
-              "hours": r.default_hours, "checked": r.selected_by_default, "tooltip": r.tooltip}
-             for r in StaffRole.objects.filter(is_active=True)]
+    service_data = get_homepage_service_data()
     active = {"is_active": True}
     return render(request, "website/home.html", {
         "site": site,
         "canonical_url": settings.SITE_URL + "/",
         "share_image": site.share_image_url or settings.SITE_URL + static("img/share.png"),
         "allow_indexing": settings.ALLOW_INDEXING,
-        "json_ld": structured_data(site, names),
+        "json_ld": structured_data(site, service_data.schema_service_names),
         "hero_images": list(HeroImage.objects.filter(**active)[:4]),
         "partners": Partner.objects.filter(**active),
         "occasions": OccasionCard.objects.filter(**active).select_related("role"),
         "stats": Stat.objects.filter(**active),
-        "service_columns": columns,
+        "service_columns": service_data.columns,
         "why_tiles": WhyTile.objects.filter(**active),
         "gallery": GalleryImage.objects.filter(**active),
         "event_types": EventType.objects.filter(is_active=True),
         "regions": Region.objects.filter(is_active=True),
         "booking_form": BookingForm(),
-        "quote_roles": roles,
+        "quote_roles": get_active_quote_roles(),
         "unavailable_dates": unavailable_dates(),
     })
 
