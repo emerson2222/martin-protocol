@@ -26,7 +26,7 @@ def export_csv(filename, fields, queryset):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ["reference", "full_name", "event_type", "event_date", "guests", "status", "created_at"]
+    list_display = ["reference", "full_name", "service_requested", "event_date", "guests", "status", "created_at"]
     list_filter = ["status", "event_type", "event_date"]
     search_fields = ["reference", "full_name", "email", "phone"]
     date_hierarchy = "event_date"
@@ -67,7 +67,8 @@ class BookingAdmin(admin.ModelAdmin):
 
     @admin.action(description="Export to CSV", permissions=["export"])
     def export(self, request, queryset):
-        return export_csv("bookings", ["reference", "status", "full_name", "email", "phone", "event_type",
+        return export_csv("bookings", ["reference", "status", "full_name", "email", "phone",
+                                       "service_requested", "event_type",
                                        "event_date", "guests", "notes", "created_at"], queryset)
 
     def has_export_permission(self, request):
@@ -76,7 +77,7 @@ class BookingAdmin(admin.ModelAdmin):
 
 class QuoteLineInline(admin.TabularInline):
     model = QuoteLine
-    fields = readonly_fields = ["role_name", "staff", "hours", "hourly_rate"]
+    fields = readonly_fields = ["role_name", "staff", "hours", "hourly_rate_rwf"]
     extra = 0
     can_delete = False
 
@@ -86,11 +87,13 @@ class QuoteLineInline(admin.TabularInline):
 
 @admin.register(QuoteRequest)
 class QuoteRequestAdmin(admin.ModelAdmin):
-    list_display = ["reference", "full_name", "start_date", "region", "guests", "total_usd", "status", "created_at"]
+    list_display = ["reference", "full_name", "start_date", "region", "guests", "total_rwf", "status", "created_at"]
     list_filter = ["status", "region", "start_date"]
     search_fields = ["reference", "full_name", "email", "phone"]
     list_select_related = ["region"]
-    readonly_fields = ["reference", "total_usd", "created_at"]
+    fields = ["reference", "full_name", "email", "phone", "notes", "start_date", "days",
+              "region", "guests", "occasion", "total_rwf", "status", "internal_notes", "created_at"]
+    readonly_fields = ["reference", "total_rwf", "created_at"]
     inlines = [QuoteLineInline]
     actions = ["export"]
 
@@ -100,7 +103,7 @@ class QuoteRequestAdmin(admin.ModelAdmin):
     @admin.action(description="Export to CSV", permissions=["change"])
     def export(self, request, queryset):
         return export_csv("quotes", ["reference", "status", "full_name", "email", "phone", "start_date",
-                                     "days", "region", "guests", "total_usd", "notes", "created_at"], queryset)
+                                     "days", "region", "guests", "total_rwf", "notes", "created_at"], queryset)
 
 
 @admin.register(Subscriber)

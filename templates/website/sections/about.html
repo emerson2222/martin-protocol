@@ -18,6 +18,11 @@
               <div class="font-sans tabular-nums text-[30px] sm:text-[33px] font-bold tracking-[-0.01em] text-obsidian">{{ stat.value }}</div>
               <p class="font-sans mt-2.5 text-taupe text-[15.5px]">{{ stat.label }}</p>
             </div>
+            {% empty %}
+            <div class="bg-champagne border border-sand rounded-lg px-5 py-6 sm:px-6 sm:py-7">
+              <div class="font-sans text-[24px] font-bold text-obsidian">Based in Rwanda</div>
+              <p class="font-sans mt-2.5 text-taupe text-[15.5px]">Guest reception, protocol support and event hospitality for organisations and event organisers.</p>
+            </div>
             {% endfor %}
 
           </div>

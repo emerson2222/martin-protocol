@@ -26,7 +26,7 @@ def book(request):
         booking = form.save()
     notify_team("booking request", booking, f"{settings.ADMIN_URL}bookings/booking/{booking.pk}/change/")
     return JsonResponse({"ok": True, "reference": booking.reference, "name": booking.full_name,
-                         "event_type": booking.event_type.name,
+                         "service_requested": booking.service_requested,
                          "event_date": booking.event_date.isoformat()}, status=201)
 
 
@@ -39,8 +39,7 @@ def quote(request):
     obj = create_quote(form)
     notify_team("quote request", obj, f"{settings.ADMIN_URL}bookings/quoterequest/{obj.pk}/change/")
     return JsonResponse({"ok": True, "reference": obj.reference, "name": obj.full_name,
-                         "region": obj.region.name, "guests": obj.guests, "total": obj.total_usd,
-                         "per_guest": f"{obj.total_usd / obj.guests:.2f}",
+                         "region": obj.region.name, "guests": obj.guests, "total": obj.total_rwf,
                          "roles": [str(line) for line in obj.lines.all()]}, status=201)
 
 

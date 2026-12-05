@@ -1,12 +1,19 @@
 import { escapeHtml, readJson, send } from './utilities.js';
 
 let initialized = false;
+let defaultQuotePositions = [];
 const quoteState = {
   multiDay: false,
   days: 2,
   occasion: '',
   positions: []
 };
+
+function formatRwf(amount) {
+  const formatted = new Intl.NumberFormat('en-RW', { maximumFractionDigits: 0 })
+    .format(Math.round(Number(amount) || 0));
+  return 'RWF ' + formatted;
+}
 
 function renderQuotePositions() {
   const container = document.getElementById('quotePositionsList');
@@ -28,7 +35,7 @@ function renderQuotePositions() {
             class="w-7 h-7 rounded-[6px] bg-obsidian/[0.06] hover:bg-obsidian/10 flex items-center justify-center text-[15px] font-medium leading-none cursor-pointer transition-colors">${glyph}</button>`;
 
     return `
-      <div class="grid grid-cols-[40fr_30fr_30fr] sm:grid-cols-[35fr_30fr_35fr] divide-x divide-obsidian/10 items-stretch font-sans text-[15.5px]">
+      <div class="grid grid-cols-[minmax(220px,1fr)_120px_130px_150px] divide-x divide-obsidian/10 items-stretch font-sans text-[15.5px]">
         <div class="flex items-center gap-2.5 px-3 sm:px-4 py-3">
           <input type="checkbox" ${position.checked ? 'checked' : ''} data-toggle="${index}" aria-label="Select ${escapeHtml(position.name)}"
             class="w-[18px] h-[18px] rounded-[4px] border-sand accent-espresso cursor-pointer shrink-0" />
@@ -45,22 +52,42 @@ function renderQuotePositions() {
           <span class="w-5 text-center font-semibold tabular-nums select-none">${position.hours}</span>
           ${stepButton('hours', 1, 'Increase', '+')}
         </div>
+        <div class="flex items-center justify-center px-2 py-2.5 font-medium tabular-nums ${stepperState}">${formatRwf(position.rate)}</div>
       </div>
     `;
   }).join('');
 }
 
 function recalculateQuote() {
-  const guestsInput = document.getElementById('iq_guests');
-  const guests = Math.max(1, parseInt(guestsInput?.value || '200', 10) || 200);
   const dayMultiplier = quoteState.multiDay ? quoteState.days : 1;
   const total = quoteState.positions.reduce((sum, position) => (
     position.checked ? sum + position.staff * position.hours * position.rate * dayMultiplier : sum
   ), 0);
   const totalElement = document.getElementById('iq_totalEstimate');
-  const perGuestElement = document.getElementById('iq_costPerGuest');
-  if (totalElement) totalElement.textContent = `$${total.toLocaleString('en-US')}`;
-  if (perGuestElement) perGuestElement.textContent = `$${(total / guests).toFixed(2)}`;
+  if (totalElement) totalElement.textContent = formatRwf(total);
+}
+
+function resetQuoteForm(form) {
+  form.reset();
+  const dateInput = document.getElementById('iq_startDate');
+  const regionInput = document.getElementById('iq_region');
+  const guestsInput = document.getElementById('iq_guests');
+  const multiDayInput = document.getElementById('iq_multiDay');
+  const daysValue = document.getElementById('iq_daysValue');
+
+  if (dateInput) dateInput.value = '';
+  if (regionInput) regionInput.selectedIndex = 0;
+  if (guestsInput) guestsInput.value = '200';
+  if (multiDayInput) multiDayInput.checked = false;
+
+  quoteState.multiDay = false;
+  quoteState.days = 2;
+  quoteState.positions = defaultQuotePositions.map((position) => ({ ...position }));
+  document.getElementById('iq_daysStepperWrap')?.classList.add('hidden');
+  if (daysValue) daysValue.textContent = '2';
+  document.getElementById('iq_validationMsg')?.classList.add('hidden');
+  renderQuotePositions();
+  recalculateQuote();
 }
 
 function togglePosition(index) {
@@ -151,11 +178,11 @@ function proceedToQuoteStep2() {
   if (!guestsInput.value) guestsInput.value = '200';
   if (!guestsInput.reportValidity()) return;
 
-  const totalText = document.getElementById('iq_totalEstimate')?.textContent || '$0';
+  const totalText = document.getElementById('iq_totalEstimate')?.textContent || 'RWF 0';
   const region = document.getElementById('iq_region')?.value || '';
-  const daysLabel = quoteState.multiDay ? ` · ${quoteState.days} Days` : '';
+  const daysLabel = quoteState.multiDay ? ` · ${quoteState.days} days` : '';
   const recap = document.getElementById('quoteStep2Recap');
-  if (recap) recap.textContent = `Estimated Total: ${totalText} · ${region} · ${guestsInput.value} Guests${daysLabel}`;
+  if (recap) recap.textContent = 'Estimate: ' + totalText + ' / ' + region + ' / ' + guestsInput.value + ' guests' + daysLabel;
   document.getElementById('quoteStep1')?.classList.add('hidden');
   document.getElementById('quoteStep2')?.classList.remove('hidden');
 }
@@ -184,13 +211,11 @@ async function submitInstantQuoteContact(event) {
   const reference = document.getElementById('quoteStep3Ref');
   const roles = document.getElementById('quoteStep3Roles');
   const total = document.getElementById('quoteStep3Total');
-  const perGuest = document.getElementById('quoteStep3PerGuest');
   if (summary) summary.textContent = `Thank you, ${result.name}. We will review your request for ${result.region} (${result.guests} guests) and contact you shortly.`;
   if (reference) reference.textContent = result.reference || '';
   if (roles) roles.textContent = Array.isArray(result.roles) ? result.roles.join('\n') : '';
-  if (total) total.textContent = `$${Number(result.total || 0).toLocaleString('en-US')}`;
-  if (perGuest) perGuest.textContent = `$${result.per_guest ?? '0.00'}/guest`;
-  form.reset();
+  if (total) total.textContent = formatRwf(result.total);
+  resetQuoteForm(form);
   document.getElementById('quoteStep2')?.classList.add('hidden');
   document.getElementById('quoteStep3')?.classList.remove('hidden');
 }
@@ -202,7 +227,8 @@ export function initQuote() {
   const modal = document.getElementById('instantQuoteModal');
   const positionsList = document.getElementById('quotePositionsList');
   const positions = readJson('quote-roles', []);
-  quoteState.positions = Array.isArray(positions) ? positions : [];
+  defaultQuotePositions = Array.isArray(positions) ? positions.map((position) => ({ ...position })) : [];
+  quoteState.positions = defaultQuotePositions.map((position) => ({ ...position }));
 
   const dateInput = document.getElementById('iq_startDate');
   if (dateInput) {
@@ -263,8 +289,6 @@ export function initQuote() {
     });
   }
 
-  document.getElementById('iq_region')?.addEventListener('change', recalculateQuote);
-  document.getElementById('iq_guests')?.addEventListener('input', recalculateQuote);
   document.getElementById('iq_multiDay')?.addEventListener('change', toggleMultiDay);
   document.getElementById('quoteForm')?.addEventListener('submit', submitInstantQuoteContact);
 

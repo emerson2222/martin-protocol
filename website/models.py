@@ -143,7 +143,10 @@ class Stat(Ordered):
 
 class ServiceGroup(Ordered):
     title = models.CharField(max_length=80)
-    column = models.PositiveSmallIntegerField(default=1, choices=[(1, "Left"), (2, "Middle"), (3, "Right")])
+    description = models.TextField(blank=True, default="")
+    column = models.PositiveSmallIntegerField(default=1, choices=[
+        (1, "First"), (2, "Second"), (3, "Third"), (4, "Fourth"),
+    ])
 
     def __str__(self):
         return self.title

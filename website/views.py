@@ -9,7 +9,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_safe
 
 from bookings.forms import BookingForm
-from bookings.models import EventType, Region
+from bookings.models import Region
 from bookings.services import unavailable_dates
 
 from .models import GalleryImage, HeroImage, OccasionCard, Partner, SiteSettings, Stat, WhyTile
@@ -50,6 +50,7 @@ def home(request):
     site = SiteSettings.load()
     service_data = get_homepage_service_data()
     quote_data = get_homepage_quote_data()
+    booking_form = BookingForm()
     active = {"is_active": True}
     return render(request, "website/home.html", {
         "site": site,
@@ -61,12 +62,12 @@ def home(request):
         "partners": Partner.objects.filter(**active),
         "occasions": OccasionCard.objects.filter(**active).select_related("role"),
         "stats": Stat.objects.filter(**active),
-        "service_columns": service_data.columns,
+        "service_groups": service_data.groups,
         "why_tiles": WhyTile.objects.filter(**active),
         "gallery": GalleryImage.objects.filter(**active),
-        "event_types": EventType.objects.filter(is_active=True),
         "regions": Region.objects.filter(is_active=True),
-        "booking_form": BookingForm(),
+        "booking_form": booking_form,
+        "booking_services": booking_form.fields["service_requested"].choices,
         "quote_roles": quote_data.positions,
         "quote_role_ids_by_code": quote_data.role_ids_by_code,
         "unavailable_dates": unavailable_dates(),

@@ -4,7 +4,7 @@ import re
 from django import forms
 from django.utils import timezone
 
-from .models import Booking, EventType, QuoteRequest, Region, StaffRole, Subscriber
+from .models import Booking, QuoteRequest, Region, StaffRole, Subscriber
 from .services import is_date_available
 
 PHONE_RE = re.compile(r"^\+?[0-9 ()\-.]{7,30}$")
@@ -49,12 +49,40 @@ def future_date(day):
 
 class BookingForm(PhoneMixin, HoneypotMixin, forms.ModelForm):
     notes = notes_field()
-    event_type = forms.ModelChoiceField(queryset=EventType.objects.filter(is_active=True))
+    service_requested = forms.ChoiceField(choices=(), required=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from website.models import Service
+        services = Service.objects.filter(
+            is_active=True, group__is_active=True,
+        ).order_by("group__order", "group_id", "order", "pk")
+        self.fields["service_requested"].choices = [
+            (str(service.pk), service.name) for service in services
+        ] + [("other", "Other")]
+
+    def clean_service_requested(self):
+        value = self.cleaned_data["service_requested"]
+        if value == "other":
+            return "Other"
+        from website.models import Service
+        try:
+            return Service.objects.get(
+                pk=int(value), is_active=True, group__is_active=True,
+            ).name
+        except (Service.DoesNotExist, ValueError, TypeError):
+            raise forms.ValidationError("Choose a service from the list.")
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("service_requested") == "Other" and not cleaned.get("notes"):
+            self.add_error("notes", "Please describe the service you need.")
+        return cleaned
 
     class Meta:
         model = Booking
         # Explicit list: visitors can never set status, reference or internal notes.
-        fields = ["full_name", "phone", "email", "event_type", "event_date", "guests", "notes"]
+        fields = ["full_name", "phone", "email", "service_requested", "event_date", "guests", "notes"]
 
     def clean_event_date(self):
         day = future_date(self.cleaned_data["event_date"])

@@ -30,10 +30,13 @@ def create_quote(form):
     quote = form.save(commit=False)
     quote.days = form.cleaned_data["days"]
     lines = form.cleaned_data["positions"]
-    quote.total_usd = sum(r.hourly_rate * staff * hours for r, staff, hours in lines) * quote.days
+    quote.total_rwf = sum(r.hourly_rate * staff * hours for r, staff, hours in lines) * quote.days
     quote.save()
     QuoteLine.objects.bulk_create([
-        QuoteLine(quote=quote, role_name=r.name, hourly_rate=r.hourly_rate, staff=staff, hours=hours)
+        QuoteLine(
+            quote=quote, role_name=r.name, hourly_rate=0,
+            hourly_rate_rwf=r.hourly_rate, staff=staff, hours=hours,
+        )
         for r, staff, hours in lines])
     return quote
 

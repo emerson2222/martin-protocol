@@ -12,9 +12,7 @@ def load(apps, schema_editor):
 
     model("website", "SiteSettings").create(
         pk=1, brand_name="Martin Protocol",
-        seo_title="Event Protocol Agency in Rwanda | Martin Protocol",
-        seo_description=("VIP guest reception, diplomatic protocol and calm on-site event coordination "
-                         "in Kigali and across Rwanda. Get an instant estimate or book your date."),
+        seo_title=data["seo_title"], seo_description=data["seo_description"],
         hero_text=data["hero_text"], about_text=data["about_text"],
         services_intro=data["services_intro"], why_intro=data["why_intro"],
         email="hello@martinprotocol.rw", phone="+250 788 000 000", location="Kigali, Rwanda")

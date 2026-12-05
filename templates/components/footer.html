@@ -44,7 +44,7 @@
         Thank you for subscribing to Martin Protocol updates.
       </div>
 
-            <div class="py-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 font-sans text-[14px]">
+            <div class="py-8 grid grid-cols-1 md:grid-cols-3 gap-8 font-sans text-[14px]">
                 <div class="space-y-2.5">
           <h4 class="font-bold text-obsidian mb-3">Explore</h4>
           <a href="#top" class="block font-semibold text-gold-deep">Home</a>
@@ -55,43 +55,12 @@
         </div>
 
                 <div>
-          <h4 class="font-bold text-obsidian mb-3">Protocol Teams</h4>
+          <h4 class="font-bold text-obsidian mb-4">Services</h4>
           <ul class="space-y-2.5 text-taupe">
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.protocol_officers|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">VIP Guest Reception</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.protocol_officers|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Diplomatic Protocol</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.vip_receptionists|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Red Carpet Escorts</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.protocol_officers|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">VVIP Placement</button></li>
-          </ul>
-        </div>
-
-                <div>
-          <h4 class="font-bold text-obsidian mb-3">Coordination</h4>
-          <ul class="space-y-2.5 text-taupe">
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.event_coordinators|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Stage &amp; Program Flow</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.event_coordinators|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Keynote Escorts</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.event_coordinators|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Backstage Liaisons</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.event_coordinators|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Farewell Protocol</button></li>
-          </ul>
-        </div>
-
-                <div>
-          <h4 class="font-bold text-obsidian mb-3">Hospitality</h4>
-          <ul class="space-y-2.5 text-taupe">
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.check_in_accreditation|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Check-In Desks</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.check_in_accreditation|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Badge Accreditation</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.vip_receptionists|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Welcome Greeters</button></li>
-            <li><button type="button" data-quote data-role-id="{{ quote_role_ids_by_code.vip_receptionists|default:'' }}" class="hover:text-obsidian transition-colors text-left cursor-pointer">Hall Ushers</button></li>
-          </ul>
-        </div>
-
-                <div>
-          <h4 class="font-bold text-obsidian mb-3">Occasions</h4>
-          <ul class="space-y-2.5 text-taupe">
-            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Conferences</a></li>
-            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Corporate Galas</a></li>
-            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Weddings</a></li>
-            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Official Summits</a></li>
-            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Workshops</a></li>
+            <li><a href="#services" class="hover:text-obsidian transition-colors">Protocol Teams</a></li>
+            <li><a href="#services" class="hover:text-obsidian transition-colors">Coordination</a></li>
+            <li><a href="#services" class="hover:text-obsidian transition-colors">Hospitality</a></li>
+            <li><a href="#occasions" class="hover:text-obsidian transition-colors">Occasions</a></li>
           </ul>
         </div>
 
@@ -109,7 +78,7 @@
             <div class="pt-5 border-t border-sand flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-[14px] text-taupe">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-5">
           <a href="mailto:{{ site.email }}" class="hover:text-obsidian transition-colors">{{ site.email }}</a>
-          <span>{{ site.phone }}</span>
+          <a href="tel:{{ site.phone_link }}" class="hover:text-obsidian transition-colors">{{ site.phone }}</a>
         </div>
 
         <div class="text-center">

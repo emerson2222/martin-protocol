@@ -17,7 +17,7 @@
       "alt_text": "Refined cocktail and evening reception hospitality detail"
     }
   ],
-  "hero_text": "We specialize in VIP guest reception, diplomatic protocol, and calm on-site coordination—personalizing every detail from arrival greetings to seamless program flow for complete peace of mind.",
+  "hero_text": "Martin Protocol provides guest reception, protocol support and event hospitality services across Rwanda. We help organisations welcome guests and support well-organised events.",
   "partners": [
     {
       "name": "Kigali Convention Centre",
@@ -82,160 +82,112 @@
       "alt_text": "Private celebrations, workshops, and bespoke hospitality occasions"
     }
   ],
-  "about_text": "At Martin Protocol, our journey began with a clear commitment to bringing poised, dignified hospitality to Rwanda’s most distinguished gatherings. From international summits and executive forums in Kigali to landmark weddings and private celebrations, we orchestrate every arrival and seating arrangement with quiet precision.\n\nWe take pride in fielding a disciplined roster of trained protocol officers, VIP receptionists, accreditation specialists, and floor coordinators. Our team works seamlessly alongside event organizers so hosts remain present with their guests while every transition runs effortlessly on schedule.",
-  "stats": [
-    {
-      "value": "150+ EVENTS",
-      "label": "Executed across Kigali & beyond"
-    },
-    {
-      "value": "50,000+",
-      "label": "Guests warmly received"
-    },
-    {
-      "value": "100%",
-      "label": "Dedicated protocol supervision"
-    }
-  ],
-  "services_intro": "We provide professional, thoroughly briefed protocol and hospitality personnel across Rwanda, delivering refined guest solutions for corporate events, summits, and private celebrations.",
+  "about_text": "Martin Protocol is a protocol and event hospitality service provider based in Rwanda. We support organisations, businesses and event organisers with guest reception, protocol assistance and on-site event support.\n\nOur team works with event organisers to welcome guests, provide directions and help each event run smoothly.",
+  "stats": [],
+  "services_intro": "From guest reception and registration to VIP assistance and event coordination, we provide dependable event staff and practical support for each occasion.",
   "service_groups": [
     {
-      "title": "VIP & Protocol Teams",
+      "title": "VIP Reception and Protocol Support",
       "column": 1,
       "services": [
         {
-          "role": "Protocol Officers",
+          "role": "VIP Receptionists",
           "occasion": "",
           "name": "VIP Guest Reception"
         },
         {
           "role": "Protocol Officers",
           "occasion": "",
-          "name": "Diplomatic & Official Protocol"
+          "name": "Guest Protocol Assistance"
         },
         {
           "role": "VIP Receptionists",
           "occasion": "",
-          "name": "Red Carpet & Arrival Escorts"
+          "name": "VIP Arrival Assistance"
         },
         {
           "role": "Protocol Officers",
           "occasion": "",
-          "name": "Seating & VVIP Placement"
+          "name": "VIP Seating Support"
         }
       ]
     },
     {
-      "title": "Registration & Access",
-      "column": 1,
-      "services": [
-        {
-          "role": "Check-In & Accreditation",
-          "occasion": "",
-          "name": "Check-In & Accreditation Desks"
-        },
-        {
-          "role": "Check-In & Accreditation",
-          "occasion": "",
-          "name": "Guest List & Badge Control"
-        },
-        {
-          "role": "VIP Receptionists",
-          "occasion": "",
-          "name": "Welcome Greeters"
-        },
-        {
-          "role": "VIP Receptionists",
-          "occasion": "",
-          "name": "Usher & Hall Direction"
-        }
-      ]
-    },
-    {
-      "title": "Event Coordination",
+      "title": "Guest Registration and Badges",
       "column": 2,
       "services": [
         {
-          "role": "Event Coordinators",
+          "role": "Check-In & Accreditation",
           "occasion": "",
-          "name": "Stage & Program Flow Support"
+          "name": "Guest Registration"
         },
         {
-          "role": "Event Coordinators",
+          "role": "Check-In & Accreditation",
           "occasion": "",
-          "name": "Keynote & Panelist Escorts"
-        },
-        {
-          "role": "Event Coordinators",
-          "occasion": "",
-          "name": "Crowd & Transition Management"
-        },
-        {
-          "role": "Event Coordinators",
-          "occasion": "",
-          "name": "Backstage & Floor Liaisons"
-        },
-        {
-          "role": "VIP Receptionists",
-          "occasion": "",
-          "name": "Gift & Award Presentation"
-        },
-        {
-          "role": "Protocol Officers",
-          "occasion": "",
-          "name": "Departure & Farewell Coordination"
+          "name": "Badge Preparation and Distribution"
         }
       ]
     },
     {
-      "title": "Occasions",
+      "title": "Guest Welcome and Assistance",
       "column": 3,
       "services": [
         {
-          "role": "Protocol Officers",
-          "occasion": "Conferences & Summits",
-          "name": "Conferences & Summits"
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Welcome and Guest Help"
         },
         {
           "role": "VIP Receptionists",
-          "occasion": "Corporate Galas",
-          "name": "Corporate Galas"
-        },
-        {
-          "role": "VIP Receptionists",
-          "occasion": "Weddings & Receptions",
-          "name": "Weddings & Receptions"
-        },
-        {
-          "role": "Protocol Officers",
-          "occasion": "Official State Gatherings",
-          "name": "Official State Gatherings"
-        },
-        {
-          "role": "Check-In & Accreditation",
-          "occasion": "Workshops & Seminars",
-          "name": "Workshops & Seminars"
-        },
-        {
-          "role": "VIP Receptionists",
-          "occasion": "Private Celebrations",
-          "name": "Private Celebrations"
+          "occasion": "",
+          "name": "Guest Directions and Usher Support"
         },
         {
           "role": "Event Coordinators",
-          "occasion": "Cultural & Gala Nights",
-          "name": "Cultural & Gala Nights"
+          "occasion": "",
+          "name": "Guest Movement Support"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Guest Departure Assistance"
+        }
+      ]
+    },
+    {
+      "title": "Event Programme and On-Site Support",
+      "column": 4,
+      "services": [
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Programme and Stage Support"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "Speaker and Presenter Support"
+        },
+        {
+          "role": "Event Coordinators",
+          "occasion": "",
+          "name": "On-Site Event Support"
+        },
+        {
+          "role": "VIP Receptionists",
+          "occasion": "",
+          "name": "Awards and Presentation Support"
         }
       ]
     }
   ],
-  "why_intro": "Turn your event into a composed, memorable experience with Rwanda’s dedicated protocol and guest management specialists. Every detail is briefed in advance so your guests feel effortlessly welcomed, whether it is a state gathering or an intimate celebration. Let us handle the details so you can focus on enjoying your own occasion.",
+  "why_intro": "We work with event organisers to welcome guests, provide clear assistance and support a well-organised event from arrival to departure.",
   "why_tiles": [
     {
       "kind": "text",
       "icon": "shield",
-      "title": "Trained Protocol Officers",
-      "text": "Carefully vetted, bilingual protocol specialists trained in diplomatic precedence, VIP escort etiquette, and formal event conduct."
+      "title": "Guest Assistance",
+      "text": "We welcome guests, answer questions and help them find where they need to go."
     },
     {
       "kind": "photo",
@@ -245,8 +197,8 @@
     {
       "kind": "text",
       "icon": "clock",
-      "title": "Calm Precision & Etiquette",
-      "text": "Discreet floor supervision, synchronized cueing, and graceful crowd flow that keep high-stakes timelines running without friction."
+      "title": "Support During the Event",
+      "text": "We work with event organisers and help guests move between activities."
     },
     {
       "kind": "photo",
@@ -261,8 +213,8 @@
     {
       "kind": "text",
       "icon": "sparkle",
-      "title": "Tailored Guest Experience",
-      "text": "Bespoke staffing plans adapted to your venue layout, guest profile, and cultural traditions, whether 40 VIPs or 2,000 delegates."
+      "title": "Support for Your Event",
+      "text": "We discuss your event needs and plan support with you."
     },
     {
       "kind": "photo",
@@ -272,8 +224,8 @@
     {
       "kind": "text",
       "icon": "clipboard",
-      "title": "Briefed Before Every Event",
-      "text": "Every team member receives the run of show, seating plan, and VIP details in advance, so each guest is greeted with confidence."
+      "title": "Planning with Organisers",
+      "text": "We review the event schedule and guest needs with the organisers."
     }
   ],
   "gallery": [
@@ -317,5 +269,7 @@
     "Huye",
     "Rusizi",
     "Other / Custom Venue"
-  ]
+  ],
+  "seo_title": "Protocol and Event Hospitality Services in Rwanda | Martin Protocol",
+  "seo_description": "Guest reception, protocol support and event hospitality services for organisations and event organisers in Rwanda."
 }

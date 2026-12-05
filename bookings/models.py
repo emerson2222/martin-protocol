@@ -46,8 +46,8 @@ class Region(Option):
 
 class StaffRole(Option):
     code = models.SlugField(max_length=100, unique=True, blank=True, editable=False)
-    hourly_rate = models.PositiveIntegerField("Hourly rate per person (USD)",
-                                              validators=[MaxValueValidator(10000)])
+    hourly_rate = models.PositiveIntegerField("Hourly rate per person (RWF)",
+                                              validators=[MaxValueValidator(10000000)])
     default_staff = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(100)])
     default_hours = models.PositiveSmallIntegerField(default=5, validators=[MinValueValidator(2), MaxValueValidator(24)])
     selected_by_default = models.BooleanField(default=False)
@@ -94,7 +94,8 @@ class Booking(models.Model):
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=30)
     email = models.EmailField()
-    event_type = models.ForeignKey(EventType, on_delete=models.PROTECT)
+    event_type = models.ForeignKey(EventType, on_delete=models.PROTECT, null=True, blank=True)
+    service_requested = models.CharField(max_length=120, blank=True)
     event_date = models.DateField(db_index=True)
     guests = models.PositiveIntegerField(validators=[MinValueValidator(10), MaxValueValidator(20000)])
     notes = models.TextField(blank=True, max_length=2000)
@@ -135,7 +136,8 @@ class QuoteRequest(models.Model):
     region = models.ForeignKey(Region, on_delete=models.PROTECT)
     guests = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(50000)])
     occasion = models.CharField(max_length=80, blank=True)
-    total_usd = models.PositiveIntegerField("Estimate (USD)", default=0, editable=False)
+    total_usd = models.PositiveIntegerField("Legacy estimate (USD)", default=0, editable=False)
+    total_rwf = models.PositiveIntegerField("Estimate (RWF)", default=0, editable=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW, db_index=True)
     internal_notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -151,7 +153,8 @@ class QuoteLine(models.Model):
     """Copies name and rate so old quotes don't change when prices do."""
     quote = models.ForeignKey(QuoteRequest, on_delete=models.CASCADE, related_name="lines")
     role_name = models.CharField(max_length=80)
-    hourly_rate = models.PositiveIntegerField()
+    hourly_rate = models.PositiveIntegerField("Legacy hourly rate (USD)", default=0)
+    hourly_rate_rwf = models.PositiveIntegerField("Hourly rate (RWF)", default=0)
     staff = models.PositiveSmallIntegerField()
     hours = models.PositiveSmallIntegerField()
 

@@ -10,6 +10,7 @@ from .models import Service, ServiceGroup
 class HomepageServiceData(NamedTuple):
     columns: list[list[ServiceGroup]]
     schema_service_names: list[str]
+    groups: list[ServiceGroup]
 
 
 class HomepageQuoteData(NamedTuple):
@@ -25,13 +26,14 @@ def get_homepage_service_data() -> HomepageServiceData:
             queryset=Service.objects.filter(is_active=True).select_related("role"),
         )
     ))
-    columns = [[group for group in groups if group.column == number] for number in (1, 2, 3)]
+    groups = [group for group in groups if group.services.all()]
+    columns = [[group for group in groups if group.column == number] for number in (1, 2, 3, 4)]
     schema_service_names = [
         service.name
-        for group in groups if group.column != 3
+        for group in groups
         for service in group.services.all()
     ]
-    return HomepageServiceData(columns, schema_service_names)
+    return HomepageServiceData(columns, schema_service_names, groups)
 
 
 def get_homepage_quote_data() -> HomepageQuoteData:
