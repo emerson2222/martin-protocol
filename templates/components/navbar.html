@@ -1,22 +1,22 @@
 <header id="siteHeader" class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b">
   <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-0 min-h-[60px] sm:h-[68px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-3 gap-x-4">
-    <a href="#top" class="group inline-flex items-center focus:outline-none" aria-label="Martin Protocol home">
+    <a href="{% url 'home' %}#top" class="group inline-flex items-center focus:outline-none" aria-label="Martin Protocol home">
       <span class="font-brand text-[clamp(19px,6vw,24px)] sm:text-[22px] xl:text-[20px] font-extrabold tracking-[0.08em] text-obsidian uppercase leading-none whitespace-nowrap">Martin<span class="text-gold-deep"> Protocol</span></span>
     </a>
 
     <nav aria-label="Primary navigation" class="hidden xl:flex flex-1 justify-center items-center gap-5">
-      <a href="#top" class="nav-link">HOME</a>
-      <a href="#services" class="nav-link">SERVICES</a>
-      <a href="#gallery" class="nav-link">GALLERY</a>
+      <a href="{% url 'home' %}#top" class="nav-link">HOME</a>
+      <a href="{% url 'home' %}#services" class="nav-link">SERVICES</a>
+      <a href="{% url 'gallery' %}" class="nav-link">GALLERY</a>
       <div class="mega-group group h-[68px] flex items-center">
         <button type="button" class="nav-link mega-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="desktopCompanyMenu">COMPANY <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></button>
         <div id="desktopCompanyMenu" class="mega-panel company-panel absolute top-full bg-white shadow-modal border-b border-sand">
           <div class="grid grid-cols-2">
             <h3 class="company-cell font-sans font-bold text-[15px] text-obsidian">About</h3>
-            <h3 class="company-cell font-sans font-bold text-[15px] text-obsidian"><a href="#contact">Contact Information</a></h3>
-            <a href="#why-us" class="company-cell company-link">Why Choose Us</a>
+            <h3 class="company-cell font-sans font-bold text-[15px] text-obsidian"><a href="{% url 'home' %}#contact">Contact Information</a></h3>
+            <a href="{% url 'home' %}#why-us" class="company-cell company-link">Why Choose Us</a>
             <a href="mailto:{{ site.email }}" class="company-cell company-link normal-case">{{ site.email }}</a>
-            <a href="#about" class="company-cell company-link">About Martin Protocol</a>
+            <a href="{% url 'home' %}#about" class="company-cell company-link">About Martin Protocol</a>
             {% if site.phone %}<a href="tel:{{ site.phone_link }}" class="company-cell company-link normal-case">{{ site.phone }}</a>{% else %}<span class="company-cell"></span>{% endif %}
           </div>
         </div>
@@ -25,7 +25,7 @@
 
     <div class="mobile-actions order-3 sm:order-none w-full sm:w-auto flex items-center gap-3 sm:gap-6 sm:ml-auto">
       <button type="button" data-quote class="order-2 sm:order-none flex-1 sm:flex-none whitespace-nowrap bg-espresso hover:bg-obsidian text-ivory font-medium uppercase px-5 py-3 min-h-[46px] rounded-[6px] border border-espresso transition-colors cursor-pointer text-center text-[14px] tracking-[0.03em]">BUILD ESTIMATE</button>
-      <a href="#book" class="order-1 sm:order-none flex-1 sm:flex-none whitespace-nowrap text-center font-medium text-obsidian hover:text-gold-deep py-3 text-[14px]">Book Services</a>
+      <a href="{% url 'home' %}#book" class="order-1 sm:order-none flex-1 sm:flex-none whitespace-nowrap text-center font-medium text-obsidian hover:text-gold-deep py-3 text-[14px]">Book Services</a>
     </div>
     <button id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-controls="mobileMenu" aria-expanded="false" data-action="menu" class="order-2 sm:order-none xl:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-md text-obsidian hover:bg-champagne/60">
       <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -35,18 +35,18 @@
 
   <div id="mobileMenu" class="hidden xl:hidden bg-paper border-t border-borderwarm shadow-modal max-h-[calc(100vh-80px)] overflow-y-auto">
     <nav aria-label="Mobile navigation" class="px-5 pt-1 pb-6">
-      <a href="#top" data-action="menu" class="mobile-nav-link">Home</a>
-      <a href="#services" data-action="menu" class="mobile-nav-link">Services</a>
-      <a href="#gallery" data-action="menu" class="mobile-nav-link">Gallery</a>
-      <a href="#about" data-action="menu" class="mobile-nav-link">Company</a>
-      <a href="#why-us" data-action="menu" class="mobile-sub-link mobile-company-link">Why Choose Us</a>
-      <a href="#about" data-action="menu" class="mobile-sub-link mobile-company-link">About Martin Protocol</a>
-      <a href="#contact" data-action="menu" class="mobile-sub-link mobile-company-link">Contact Information</a>
+      <a href="{% url 'home' %}#top" data-action="menu" class="mobile-nav-link">Home</a>
+      <a href="{% url 'home' %}#services" data-action="menu" class="mobile-nav-link">Services</a>
+      <a href="{% url 'gallery' %}" data-action="menu" class="mobile-nav-link">Gallery</a>
+      <a href="{% url 'home' %}#about" data-action="menu" class="mobile-nav-link">Company</a>
+      <a href="{% url 'home' %}#why-us" data-action="menu" class="mobile-sub-link mobile-company-link">Why Choose Us</a>
+      <a href="{% url 'home' %}#about" data-action="menu" class="mobile-sub-link mobile-company-link">About Martin Protocol</a>
+      <a href="{% url 'home' %}#contact" data-action="menu" class="mobile-sub-link mobile-company-link">Contact Information</a>
       <a href="mailto:{{ site.email }}" data-action="menu" class="mobile-sub-link mobile-company-link normal-case">{{ site.email }}</a>
       {% if site.phone %}<a href="tel:{{ site.phone_link }}" data-action="menu" class="mobile-sub-link mobile-company-link normal-case">{{ site.phone }}</a>{% endif %}
-      <a href="#book" data-action="menu" class="mobile-nav-link">Book Services</a>
+      <a href="{% url 'home' %}#book" data-action="menu" class="mobile-nav-link">Book Services</a>
       <div class="sm:hidden flex items-center gap-3 pt-5">
-        <a href="#book" data-action="menu" class="flex-1 text-center text-obsidian py-3 text-[14px]">Book Services</a>
+        <a href="{% url 'home' %}#book" data-action="menu" class="flex-1 text-center text-obsidian py-3 text-[14px]">Book Services</a>
         <button type="button" data-action="menu-quote" class="flex-1 bg-espresso hover:bg-obsidian text-ivory uppercase px-5 py-3 min-h-[46px] rounded-[6px] text-center text-[14px]">BUILD ESTIMATE</button>
       </div>
     </nav>

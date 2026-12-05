@@ -92,6 +92,14 @@ class HeroImage(Ordered, ImageMixin):
 
 class GalleryImage(Ordered, ImageMixin):
     alt_text = models.CharField(max_length=160)
+    service_group = models.ForeignKey(
+        "ServiceGroup", null=True, blank=True, on_delete=models.SET_NULL, related_name="gallery_images",
+        help_text="Choose the service row where this photo should appear.",
+    )
+    occasion = models.ForeignKey(
+        "OccasionCard", null=True, blank=True, on_delete=models.SET_NULL, related_name="gallery_images",
+        help_text="Optional occasion for linking this photo to a home-page occasion card.",
+    )
 
     class Meta(Ordered.Meta):
         verbose_name = "Gallery photo"
@@ -125,6 +133,10 @@ class OccasionCard(Ordered, ImageMixin):
     alt_text = models.CharField(max_length=160)
     role = models.ForeignKey("bookings.StaffRole", null=True, blank=True, on_delete=models.SET_NULL,
                              help_text="Pre-selected in the quote popup.")
+    gallery_groups = models.ManyToManyField(
+        "ServiceGroup", blank=True, related_name="occasion_cards",
+        help_text="Services whose active gallery photos appear in this occasion's photo row.",
+    )
 
     def __str__(self):
         return self.title

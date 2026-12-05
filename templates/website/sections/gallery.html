@@ -1,12 +1,18 @@
-                <section id="gallery" class="py-14 lg:py-24 bg-white border-t border-borderwarm">
-      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
-        <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.01em] mb-6">Gallery</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {% for photo in gallery %}
-          <div class="overflow-hidden rounded-xl bg-champagne border border-sand/70 shadow-subtle aspect-[4/3]">
-            <img src="{{ photo.src }}" data-fallback="https://placehold.co/800x600/F5EFE2/14233F?text=VIP+reception" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" class="w-full h-full object-cover object-center hover:scale-[1.03] transition-transform duration-500" />
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
+<section id="gallery" class="py-14 lg:py-24 bg-white border-t border-borderwarm">
+  <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-obsidian tracking-[-0.01em]">Gallery</h2>
+      <a href="{% url 'gallery' %}" class="inline-flex items-center gap-2 rounded-md border border-sand px-5 py-3 text-[13px] font-semibold uppercase tracking-[.05em] text-obsidian transition-colors hover:border-gold-deep hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+        View all
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      {% for photo in gallery|slice:":4" %}
+      <a href="{% url 'gallery' %}" class="block overflow-hidden rounded-xl bg-champagne border border-sand/70 shadow-subtle aspect-[4/3]" aria-label="View all event photos">
+        <img src="{{ photo.src }}" data-fallback="https://placehold.co/800x600/F5EFE2/14233F?text=Martin+Protocol" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" class="w-full h-full object-cover object-center hover:scale-[1.03] transition-transform duration-500" />
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<main id="gallery-top" class="gallery-page bg-paper">
+  <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12">
+    {% for group in gallery_groups %}
+    <section id="gallery-service-{{ group.pk }}" class="gallery-service-row" aria-labelledby="gallery-title-{{ group.pk }}">
+      <div class="gallery-service-heading">
+        {% if forloop.first %}<h1 id="gallery-title-{{ group.pk }}" class="gallery-category-title font-sans leading-tight font-bold text-obsidian tracking-[-0.02em]">{{ group.title }}</h1>
+        {% else %}<h2 id="gallery-title-{{ group.pk }}" class="gallery-category-title font-sans leading-tight font-bold text-obsidian tracking-[-0.02em]">{{ group.title }}</h2>{% endif %}
+      </div>
+      <div class="gallery-rail" role="list" aria-label="Photos for {{ group.title }}">
+        {% for photo in group.gallery_images.all %}
+        <a class="gallery-photo" href="{{ photo.src }}" target="_blank" rel="noopener noreferrer" role="listitem" aria-label="Open photo: {{ photo.alt_text }}">
+          <img src="{{ photo.src }}" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" />
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    {% if ungrouped_gallery %}
+    <section id="gallery-service-featured" class="gallery-service-row" aria-labelledby="gallery-title-featured">
+      <div class="gallery-service-heading">
+        <h2 id="gallery-title-featured" class="gallery-category-title font-sans leading-tight font-bold text-obsidian tracking-[-0.02em]">Event Highlights</h2>
+      </div>
+      <div class="gallery-rail" role="list" aria-label="Event highlights">
+        {% for photo in ungrouped_gallery %}
+        <a class="gallery-photo" href="{{ photo.src }}" target="_blank" rel="noopener noreferrer" role="listitem" aria-label="Open photo: {{ photo.alt_text }}">
+          <img src="{{ photo.src }}" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" />
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

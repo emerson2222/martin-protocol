@@ -4,7 +4,7 @@ from django.test import TestCase
 
 from bookings.models import StaffRole
 
-from .models import OccasionCard, Service, ServiceGroup
+from .models import GalleryImage, OccasionCard, Service, ServiceGroup
 from .selectors import get_homepage_quote_data, get_homepage_service_data
 
 
@@ -89,3 +89,34 @@ class HomepageSelectorTests(TestCase):
 
         role.delete()
         self.assertEqual(self.client.get("/").status_code, 200)
+
+
+class GalleryPageTests(TestCase):
+    def test_gallery_rows_and_occasion_cards_update_from_admin_content(self):
+        group = ServiceGroup.objects.create(title="Gallery test service")
+        occasion = OccasionCard.objects.create(
+            title="Gallery test occasion", alt_text="A test occasion", image_url="https://example.com/occasion.jpg",
+        )
+        occasion.gallery_groups.add(group)
+        GalleryImage.objects.create(
+            alt_text="A tagged gallery photo", image_url="https://example.com/gallery.jpg",
+            service_group=group,
+        )
+
+        gallery_response = self.client.get("/gallery/")
+        self.assertEqual(gallery_response.status_code, 200)
+        gallery_html = gallery_response.content.decode()
+        self.assertIn(f'id="gallery-service-{group.pk}"', gallery_html)
+        self.assertIn('class="gallery-rail"', gallery_html)
+        self.assertIn("A tagged gallery photo", gallery_html)
+        self.assertIn("/gallery/", gallery_html)
+        self.assertContains(gallery_response, "Martin Protocol")
+
+        home_html = self.client.get("/").content.decode()
+        self.assertIn(f'href="/gallery/#gallery-service-{group.pk}"', home_html)
+        self.assertIn('class="occasion-photo-rail"', home_html)
+        self.assertIn('aria-label="View A tagged gallery photo in the gallery"', home_html)
+        self.assertIn('href="/gallery/"', home_html)
+
+        sitemap = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/gallery/", sitemap)

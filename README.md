@@ -69,6 +69,8 @@ Vercel deployments must keep `DEBUG` disabled and use HTTPS redirects, secure se
 
 A new request does not block its date. A date shows as unavailable once a booking is **Confirmed** or you add it under **Unavailable dates**. Only one booking per date can be confirmed.
 
+Gallery photos are displayed on `/gallery/` in horizontal rows, one row per active **Service group**. When adding a **Gallery photo**, choose its service group; optionally tag an occasion. Occasion cards are maintained separately under **Occasion cards** and appear on the home page automatically. Set each card's **Gallery group** to control which service row it jumps to. If no group is set on the card, a tagged gallery photo supplies the destination when available.
+
 Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. Role-backed quote triggers use related role IDs; static navigation/footer presets resolve IDs from each role's read-only stable code, so renaming a staff position does not require template edits. For staff accounts, enable **Staff status** and add only the *Booking staff* or *Content editors* group needed for their duties; do not grant superuser status for routine work. Booking staff can process bookings and quotes but cannot export or edit newsletter subscribers; content editors can manage website content but cannot access booking/customer records or delete the singleton site settings. Re-run `python manage.py setup_roles` after changing the default group permission policy.
 
 ## Email alerts
