@@ -53,28 +53,16 @@ def home(request):
     quote_data = get_homepage_quote_data()
     booking_form = BookingForm()
     active = {"is_active": True}
-    photo_query = GalleryImage.objects.filter(is_active=True).select_related("service_group").order_by("order", "pk")
-    active_groups = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk").prefetch_related(
-        Prefetch("gallery_images", queryset=photo_query)
+    occasion_photo_query = GalleryImage.objects.filter(is_active=True).order_by("order", "pk")
+    occasion_groups = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk").prefetch_related(
+        Prefetch("gallery_images", queryset=occasion_photo_query)
     )
-    occasion_cards = OccasionCard.objects.filter(**active).select_related("role").prefetch_related(
-        Prefetch("gallery_groups", queryset=active_groups),
-        Prefetch("gallery_images", queryset=photo_query),
+    occasions = OccasionCard.objects.filter(**active).select_related("role").prefetch_related(
+        Prefetch("gallery_groups", queryset=occasion_groups)
     )
-    for card in occasion_cards:
-        photos_by_id = {}
-        first_photo_group_id = None
-        for group in card.gallery_groups.all():
-            group_photos = list(group.gallery_images.all())
-            if group_photos and first_photo_group_id is None:
-                first_photo_group_id = group.pk
-            photos_by_id.update((photo.pk, photo) for photo in group_photos)
-        for photo in card.gallery_images.all():
-            if photo.service_group_id and photo.service_group and photo.service_group.is_active:
-                photos_by_id[photo.pk] = photo
-        card.occasion_gallery_images = sorted(photos_by_id.values(), key=lambda photo: (photo.order, photo.pk))
-        card.gallery_jump_group_id = first_photo_group_id or next(
-            (photo.service_group_id for photo in card.occasion_gallery_images if photo.service_group_id), None
+    for card in occasions:
+        card.gallery_target_group_id = next(
+            (group.pk for group in card.gallery_groups.all() if group.gallery_images.all()), None
         )
     return render(request, "website/home.html", {
         "site": site,
@@ -84,7 +72,7 @@ def home(request):
         "json_ld": structured_data(site, service_data.schema_service_names),
         "hero_images": list(HeroImage.objects.filter(**active)[:4]),
         "partners": Partner.objects.filter(**active),
-        "occasions": occasion_cards,
+        "occasions": occasions,
         "stats": Stat.objects.filter(**active),
         "service_groups": service_data.groups,
         "why_tiles": WhyTile.objects.filter(**active),

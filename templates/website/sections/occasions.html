@@ -3,43 +3,28 @@
         <h2 class="font-sans text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.15] font-bold text-center text-obsidian tracking-[-0.02em] mb-6">
           Available Across All Occasions
         </h2>
-        <p class="max-w-3xl mx-auto -mt-2 mb-8 text-center text-[15px] sm:text-[16px] text-taupe">
-          From VIP protocol and guest registration to ushers and on-site coordination, our teams help every occasion feel effortlessly welcoming.
-        </p>
 
-        <div class="occasion-gallery-list">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-4">
+
           {% for card in occasions %}
-          <article class="occasion-gallery-row">
-            <a
-              href="{% url 'gallery' %}{% if card.gallery_jump_group_id %}#gallery-service-{{ card.gallery_jump_group_id }}{% else %}#gallery-top{% endif %}"
-              aria-label="View {{ card.title }} photos in the gallery"
-              class="occasion-card-link group relative overflow-hidden rounded-[14px] bg-espresso text-left shadow-subtle focus:outline-none"
-            >
-              <img
-                src="{{ card.src }}"
-                data-fallback="https://placehold.co/500x667/221D19/F8F9FB?text=Conferences"
-                alt="{{ card.alt_text }}"
-                loading="lazy" width="500" height="667" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/75 via-obsidian/10 to-transparent"></div>
-              <div class="absolute inset-x-0 bottom-0 p-4 flex items-center justify-between gap-2 text-white">
-                <span class="font-sans font-bold leading-tight text-[15.5px]">{{ card.title }}</span>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 shrink-0 transform group-hover:translate-x-1 transition-transform"><path d="M9 4l8 8-8 8"/></svg>
-              </div>
-            </a>
-
-            {% if card.occasion_gallery_images %}
-            <div class="occasion-photo-rail" aria-label="Photos for {{ card.title }}">
-              {% for photo in card.occasion_gallery_images %}
-              <a href="{% url 'gallery' %}{% if photo.service_group_id %}#gallery-service-{{ photo.service_group_id }}{% else %}#gallery-top{% endif %}"
-                 class="occasion-gallery-photo" aria-label="View {{ photo.alt_text }} in the gallery">
-                <img src="{{ photo.src }}" alt="{{ photo.alt_text }}" loading="lazy" width="800" height="600" />
-              </a>
-              {% endfor %}
+          <a
+            href="{% url 'gallery' %}{% if card.gallery_target_group_id %}#gallery-service-{{ card.gallery_target_group_id }}{% else %}#gallery-top{% endif %}"
+            class="group relative overflow-hidden rounded-[14px] aspect-[268/384] bg-espresso text-left shadow-subtle focus:outline-none cursor-pointer"
+          >
+            <img
+              src="{{ card.src }}"
+              data-fallback="https://placehold.co/500x667/221D19/F8F9FB?text=Conferences"
+              alt="{{ card.alt_text }}"
+              loading="lazy" width="500" height="667" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-obsidian/10 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-4 lg:p-5 flex items-center justify-between gap-2 text-white">
+              <span class="font-sans font-bold leading-tight text-[15.5px]">{{ card.title }}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 shrink-0 transform group-hover:translate-x-1 transition-transform"><path d="M9 4l8 8-8 8"/></svg>
             </div>
-            {% endif %}
-          </article>
+          </a>
           {% endfor %}
+
         </div>
       </div>
     </section>

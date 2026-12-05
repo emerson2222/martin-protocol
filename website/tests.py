@@ -92,7 +92,7 @@ class HomepageSelectorTests(TestCase):
 
 
 class GalleryPageTests(TestCase):
-    def test_gallery_rows_and_occasion_cards_update_from_admin_content(self):
+    def test_gallery_rows_show_photos_under_their_active_service_category(self):
         group = ServiceGroup.objects.create(title="Gallery test service")
         occasion = OccasionCard.objects.create(
             title="Gallery test occasion", alt_text="A test occasion", image_url="https://example.com/occasion.jpg",
@@ -113,10 +113,11 @@ class GalleryPageTests(TestCase):
         self.assertContains(gallery_response, "Martin Protocol")
 
         home_html = self.client.get("/").content.decode()
+        self.assertIn("Available Across All Occasions", home_html)
+        self.assertIn("grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5", home_html)
+        self.assertNotIn("occasion-photo-rail", home_html)
         self.assertIn(f'href="/gallery/#gallery-service-{group.pk}"', home_html)
-        self.assertIn('class="occasion-photo-rail"', home_html)
-        self.assertIn('aria-label="View A tagged gallery photo in the gallery"', home_html)
-        self.assertIn('href="/gallery/"', home_html)
+        self.assertNotIn('data-occasion="Gallery test occasion"', home_html)
 
         sitemap = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/gallery/", sitemap)

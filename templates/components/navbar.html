@@ -1,7 +1,9 @@
+{% load static %}
 <header id="siteHeader" class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b">
-  <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-0 min-h-[60px] sm:h-[68px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-3 gap-x-4">
+  <div class="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-0 min-h-[60px] sm:h-[68px] xl:h-[92px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-3 gap-x-4">
     <a href="{% url 'home' %}#top" class="group inline-flex items-center focus:outline-none" aria-label="Martin Protocol home">
-      <span class="font-brand text-[clamp(19px,6vw,24px)] sm:text-[22px] xl:text-[20px] font-extrabold tracking-[0.08em] text-obsidian uppercase leading-none whitespace-nowrap">Martin<span class="text-gold-deep"> Protocol</span></span>
+      <img src="{% static 'img/martin-protocol-logo.png' %}" alt="" aria-hidden="true" class="mr-1 h-9 w-9 shrink-0 object-contain sm:mr-1.5 sm:h-10 sm:w-10 xl:h-20 xl:w-20" />
+      <span class="font-brand text-[clamp(14px,4.5vw,18px)] sm:text-[22px] xl:text-[20px] font-extrabold tracking-[0.08em] text-obsidian uppercase leading-none whitespace-nowrap">Martin<span class="text-gold-deep"> Protocol</span></span>
     </a>
 
     <nav aria-label="Primary navigation" class="hidden xl:flex flex-1 justify-center items-center gap-5">
@@ -24,10 +26,10 @@
     </nav>
 
     <div class="mobile-actions order-3 sm:order-none w-full sm:w-auto flex items-center gap-3 sm:gap-6 sm:ml-auto">
-      <button type="button" data-quote class="order-2 sm:order-none flex-1 sm:flex-none whitespace-nowrap bg-espresso hover:bg-obsidian text-ivory font-medium uppercase px-5 py-3 min-h-[46px] rounded-[6px] border border-espresso transition-colors cursor-pointer text-center text-[14px] tracking-[0.03em]">BUILD ESTIMATE</button>
-      <a href="{% url 'home' %}#book" class="order-1 sm:order-none flex-1 sm:flex-none whitespace-nowrap text-center font-medium text-obsidian hover:text-gold-deep py-3 text-[14px]">Book Services</a>
+      <button type="button" data-quote class="order-1 sm:order-2 flex-1 sm:flex-none whitespace-nowrap text-center font-medium uppercase text-obsidian hover:text-gold-deep py-3 text-[14px] tracking-[0.03em]">BUILD ESTIMATE</button>
+      <a href="{% url 'home' %}#book" class="order-2 sm:order-1 flex-1 sm:flex-none whitespace-nowrap bg-espresso hover:bg-obsidian text-ivory font-medium px-5 py-3 min-h-[46px] rounded-[6px] border border-espresso transition-colors cursor-pointer text-center text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2">Book Services</a>
     </div>
-    <button id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-controls="mobileMenu" aria-expanded="false" data-action="menu" class="order-2 sm:order-none xl:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-md text-obsidian hover:bg-champagne/60">
+    <button id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-controls="mobileMenu" aria-expanded="false" data-action="menu" class="order-2 ml-auto shrink-0 sm:order-none sm:ml-0 xl:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-md text-obsidian hover:bg-champagne/60">
       <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
       <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
     </button>
@@ -46,8 +48,8 @@
       {% if site.phone %}<a href="tel:{{ site.phone_link }}" data-action="menu" class="mobile-sub-link mobile-company-link normal-case">{{ site.phone }}</a>{% endif %}
       <a href="{% url 'home' %}#book" data-action="menu" class="mobile-nav-link">Book Services</a>
       <div class="sm:hidden flex items-center gap-3 pt-5">
-        <a href="{% url 'home' %}#book" data-action="menu" class="flex-1 text-center text-obsidian py-3 text-[14px]">Book Services</a>
-        <button type="button" data-action="menu-quote" class="flex-1 bg-espresso hover:bg-obsidian text-ivory uppercase px-5 py-3 min-h-[46px] rounded-[6px] text-center text-[14px]">BUILD ESTIMATE</button>
+        <button type="button" data-action="menu-quote" class="flex-1 text-obsidian hover:text-gold-deep uppercase py-3 min-h-[46px] text-center text-[14px]">BUILD ESTIMATE</button>
+        <a href="{% url 'home' %}#book" data-action="menu" class="flex-1 bg-espresso hover:bg-obsidian text-ivory font-medium px-5 py-3 min-h-[46px] rounded-[6px] text-center text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2">Book Services</a>
       </div>
     </nav>
   </div>
