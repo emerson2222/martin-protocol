@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "axes",
     "website",
     "bookings",
+    "portal",
 ]
 
 MIDDLEWARE = [

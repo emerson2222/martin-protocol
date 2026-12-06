@@ -1,0 +1,17 @@
+<a href="{% url url_name %}" aria-label="{{ label }}" data-nav-tooltip="{{ label }}" {% if portal_section == name %}aria-current="page"{% endif %} class="nav-item flex w-full items-center justify-between rounded-[8px] px-3.5 py-2.5 text-[14px] transition-colors {% if portal_section == name %}bg-gold font-semibold text-white shadow-sm{% else %}font-medium text-slate-100 hover:bg-navy-light{% endif %}">
+  <span class="nav-item-main flex min-w-0 items-center gap-3.5">
+    <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      {% if icon == 'overview' or icon == 'calendar' %}<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/>{% if icon == 'overview' %}<path d="M8 13h2v2H8zM14 13h2v2h-2zM8 17h2v2H8z" fill="currentColor" stroke="none"/>{% else %}<path d="m9 14 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}
+      {% elif icon == 'orders' %}<circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/><path d="M2 3h3l2.4 11.2a2 2 0 002 1.6h8.8a2 2 0 001.9-1.4L22 7H6" stroke-linecap="round" stroke-linejoin="round"/>
+      {% elif icon == 'inbox' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/>
+      {% elif icon == 'clients' %}<circle cx="9" cy="8" r="3"/><path d="M3 20v-1c0-2.2 2.7-4 6-4s6 1.8 6 4v1M16 5.2a3 3 0 010 5.7M18 15c1.8.6 3 1.7 3 3v2" stroke-linecap="round"/>
+      {% elif icon == 'services' %}<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18M10 12v2h4v-2" stroke-linecap="round"/>
+      {% elif icon == 'content' %}<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>
+      {% elif icon == 'reports' %}<path d="M5 12h3v7H5zM10.5 7h3v12h-3zM16 10h3v9h-3z" fill="currentColor" stroke="none"/>
+      {% elif icon == 'settings' %}<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 01-2.4 2.4L17 17.4a1.7 1.7 0 00-2.9 1.2v.2a1.7 1.7 0 01-3.4 0v-.2a1.7 1.7 0 00-2.9-1.2l-.1.1a1.7 1.7 0 01-2.4-2.4l.1-.1a1.7 1.7 0 00-1.2-2.9H4a1.7 1.7 0 010-3.4h.2a1.7 1.7 0 001.2-2.9l-.1-.1a1.7 1.7 0 012.4-2.4l.1.1a1.7 1.7 0 002.9-1.2V2a1.7 1.7 0 013.4 0v.2a1.7 1.7 0 002.9 1.2l.1-.1a1.7 1.7 0 012.4 2.4l-.1.1a1.7 1.7 0 001.2 2.9h.2a1.7 1.7 0 010 3.4h-.2a1.7 1.7 0 00-1.2 2.9z"/>
+      {% endif %}
+    </svg>
+    <span data-nav-label class="truncate">{{ label }}</span>
+  </span>
+  {% if badge %}<span data-nav-badge class="inline-flex h-[21px] min-w-[21px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[11px] font-bold text-white">{{ badge }}</span>{% endif %}
+</a>

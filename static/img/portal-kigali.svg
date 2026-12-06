@@ -1,0 +1,64 @@
+<svg viewBox="0 0 760 200" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax slice">
+            <defs>
+              <linearGradient id="skyWash" x1="0" y1="0" x2="760" y2="180" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F4F6FA" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#E8EFF8" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#DCE8F8" stop-opacity="0.85"/>
+              </linearGradient>
+              <linearGradient id="hillBack" x1="200" y1="60" x2="760" y2="180" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#CBD7E8" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#9EB4CE" stop-opacity="0.72"/>
+              </linearGradient>
+              <linearGradient id="domeGold" x1="530" y1="52" x2="685" y2="145" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F6DFAC"/>
+                <stop offset="55%" stop-color="#DFB164"/>
+                <stop offset="100%" stop-color="#B98332"/>
+              </linearGradient>
+            </defs>
+
+            <rect width="760" height="200" fill="url(#skyWash)"/>
+
+            <!-- Distant Kigali Hills -->
+            <path d="M160 175C255 120 355 95 460 88C565 81 665 55 760 32V200H160V175Z" fill="url(#hillBack)"/>
+            <path d="M260 185C370 135 480 118 605 112C675 109 725 100 760 92V200H260V185Z" fill="#B6C6DA" fill-opacity="0.45"/>
+
+            <!-- Midground Kigali City Skyline Silhouettes -->
+            <g fill="#B3C3D6" opacity="0.75">
+              <rect x="330" y="138" width="22" height="44" rx="1"/>
+              <rect x="358" y="126" width="28" height="56" rx="1"/>
+              <rect x="392" y="142" width="18" height="40" rx="1"/>
+              <rect x="418" y="132" width="32" height="50" rx="1"/>
+              <rect x="456" y="122" width="24" height="60" rx="1"/>
+              <rect x="486" y="136" width="26" height="46" rx="1"/>
+            </g>
+
+            <!-- Kigali Convention Centre Iconic Spiral Dome -->
+            <g transform="translate(522, 46)">
+              <!-- Dome Base Platform -->
+              <rect x="6" y="88" width="166" height="24" rx="3" fill="#E8DFD1" stroke="#B69972" stroke-width="1.2"/>
+              <rect x="18" y="94" width="142" height="12" fill="#8EA3BC" opacity="0.55"/>
+              <!-- Main Translucent Beehive Dome -->
+              <path d="M18 88C18 42 52 10 89 10C126 10 160 42 160 88H18Z" fill="url(#domeGold)" stroke="#9C6B24" stroke-width="1.5"/>
+              <!-- Iconic Spiral Ribbing Rings -->
+              <path d="M36 28C65 20 113 20 142 28" stroke="#FFF8EB" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M26 44C62 34 116 34 152 44" stroke="#FFF8EB" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M21 60C62 49 116 49 157 60" stroke="#FFF8EB" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M19 75C62 64 116 64 159 75" stroke="#FFF8EB" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Subtle Diagonal Lattice Lines -->
+              <path d="M58 14L42 88M89 10V88M120 14L136 88" stroke="#9C6B24" stroke-width="0.9" opacity="0.45"/>
+            </g>
+
+            <!-- Foreground Lush Palm & Acacia Greenery -->
+            <g>
+              <circle cx="515" cy="166" r="24" fill="#3E6B48" opacity="0.88"/>
+              <circle cx="542" cy="172" r="20" fill="#2F5738" opacity="0.92"/>
+              <circle cx="695" cy="164" r="26" fill="#3B6945" opacity="0.9"/>
+              <circle cx="728" cy="158" r="28" fill="#2D5436" opacity="0.95"/>
+              <circle cx="752" cy="170" r="24" fill="#467850" opacity="0.9"/>
+              <!-- Palm fronds on far right -->
+              <path d="M726 155C712 135 692 130 676 136M726 155C718 128 704 116 688 118M726 155C736 128 750 120 762 126" stroke="#2D5436" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <!-- Bottom Soft Fade into Workspace Canvas -->
+            <rect y="176" width="760" height="24" fill="#F4F6FA" fill-opacity="0.85"/>
+          </svg>

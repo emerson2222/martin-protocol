@@ -1,0 +1,27 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<section class="rounded-[14px] border border-slate-200/80 bg-white p-4 shadow-card sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <span class="rounded-full bg-canvas px-3 py-1.5 text-[12px] font-semibold text-slate-600">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span>
+    {% if add_url %}<a href="{{ add_url }}" class="inline-flex min-h-[40px] items-center rounded-[8px] bg-gold px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-gold-hover">＋ {{ add_label|default:'Add new' }}</a>{% endif %}
+  </div>
+  <form method="get" class="portal-filter-bar {% if status_choices %}has-status{% else %}is-search-only{% endif %}">
+    <label class="portal-filter-field portal-filter-search">
+      Search records
+      <span class="portal-filter-control-wrap">
+        <svg class="portal-filter-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 5 5"/></svg>
+        <input name="q" value="{{ search_term }}" type="search" placeholder="Name, email, phone or reference" class="portal-filter-control">
+      </span>
+    </label>
+    {% if status_choices %}<label class="portal-filter-field portal-filter-status">Status<select name="status" class="portal-filter-control mt-1.5"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+    <div class="portal-filter-actions">
+      {% if search_term or selected_status %}<a href="{{ request.path }}" class="portal-filter-clear">Clear</a>{% endif %}
+      <button class="portal-filter-submit" type="submit">Search</button>
+    </div>
+  </form>
+  <div class="mt-4 overflow-x-auto rounded-[8px]"><table class="w-full min-w-[680px] border-collapse text-left"><thead><tr class="bg-tablehead text-[13px] font-bold text-navy">{% for column in columns %}<th class="px-4 py-3 {% if forloop.first %}rounded-l-[6px]{% endif %}">{{ column }}</th>{% endfor %}<th class="rounded-r-[6px] px-4 py-3">Action</th></tr></thead><tbody class="divide-y divide-slate-100 text-[13.5px] font-medium text-navy">
+    {% for row in rows %}<tr{% if row.target_id %} id="{{ row.target_id }}"{% endif %} class="transition-colors hover:bg-slate-50">{% for cell in row.cells %}<td class="max-w-[260px] px-4 py-3.5 {% if forloop.first %}font-bold text-gold-text{% endif %}">{% if row.status_key and forloop.last %}<span class="inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] font-bold {% if row.status_key == 'new' %}bg-[#FEE2E2] text-[#B91C1C]{% elif row.status_key == 'confirmed' or row.status_key == 'accepted' %}bg-[#DCFCE7] text-[#15803D]{% elif row.status_key == 'cancelled' or row.status_key == 'closed' %}bg-slate-100 text-slate-600{% else %}bg-[#DBEAFE] text-[#1D4ED8]{% endif %}">{{ cell }}</span>{% else %}{{ cell }}{% endif %}</td>{% endfor %}<td class="whitespace-nowrap px-4 py-3.5"><div class="flex items-center gap-2">{% if row.url %}<a href="{{ row.url }}" class="rounded-[6px] bg-gold px-3.5 py-1.5 text-[12.5px] font-bold text-white transition-colors hover:bg-gold-hover">Open record</a>{% endif %}{% if row.delete_url %}<a href="{{ row.delete_url }}" hx-get="{{ row.delete_url }}" hx-target="#portal-modal-root" hx-swap="innerHTML" class="rounded-[6px] border border-red-200 px-3 py-1.5 text-[12px] font-bold text-red-700 hover:bg-red-50">Delete</a>{% endif %}{% if not row.url and not row.delete_url %}<span class="text-slate-400">—</span>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="px-4 py-10 text-center text-[13px] text-slate-500">No records found. Try clearing the search or status filter.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page_obj.has_other_pages %}<nav class="mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-slate-600" aria-label="Pagination"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div class="flex gap-2">{% if page_obj.has_previous %}<a class="rounded-[7px] border border-slate-200 px-3 py-2 hover:bg-slate-50" href="?q={{ search_term|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="rounded-[7px] border border-slate-200 px-3 py-2 hover:bg-slate-50" href="?q={{ search_term|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

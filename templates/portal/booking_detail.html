@@ -1,0 +1,23 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+  <section class="space-y-5 rounded-[14px] border border-slate-200/80 bg-white p-5 shadow-card sm:p-6 xl:col-span-8">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4"><div><div class="text-[12px] font-bold uppercase tracking-wider text-gold-text">Booking record · {{ booking.reference }}</div><h2 class="mt-1 text-[22px] font-extrabold text-navy">{{ booking.full_name }}</h2></div><span class="rounded-full px-3 py-1 text-[12px] font-bold {% if booking.status == 'new' %}bg-[#FEE2E2] text-[#B91C1C]{% elif booking.status == 'confirmed' %}bg-[#DCFCE7] text-[#15803D]{% else %}bg-[#DBEAFE] text-[#1D4ED8]{% endif %}">{{ booking.get_status_display }}</span></div>
+    <div class="grid grid-cols-1 gap-3.5 rounded-[10px] bg-canvas p-4 text-[13.5px] sm:grid-cols-2">
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Email</span><a class="font-semibold text-navy underline decoration-gold/60 underline-offset-2" href="mailto:{{ booking.email }}">{{ booking.email }}</a></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Phone</span><a class="font-semibold text-navy underline decoration-gold/60 underline-offset-2" href="tel:{{ booking.phone }}">{{ booking.phone }}</a></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Event date</span><span class="font-bold text-navy">{{ booking.event_date|date:'l, j F Y' }}</span></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Event type</span><span class="font-bold text-navy">{{ booking.event_type|default:'Not specified' }}</span></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Service requested</span><span class="font-bold text-navy">{{ booking.service_requested|default:'Not specified' }}</span></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Guests</span><span class="font-bold text-navy">{{ booking.guests }}</span></div>
+    </div>
+    <div><h3 class="mb-1.5 text-[12px] font-bold uppercase text-slate-500">Client notes</h3><p class="whitespace-pre-line rounded-[8px] border border-gold-infoBorder bg-gold-cream/70 p-3.5 text-[13.5px] leading-relaxed text-slate-700">{{ booking.notes|default:'No additional notes provided.' }}</p></div>
+    <div class="text-[11.5px] text-slate-500">Received {{ booking.created_at|date:'M j, Y · H:i' }}{% if booking.updated_at %} · Last updated {{ booking.updated_at|date:'M j, Y · H:i' }}{% endif %}</div>
+  </section>
+  <aside class="rounded-[14px] border border-slate-200/80 bg-white p-5 shadow-card sm:p-6 xl:col-span-4">
+    <h2 class="text-[18px] font-bold text-navy">Follow-up</h2>
+    {% if can_edit %}<p class="mt-1 text-[12.5px] text-slate-500">Update the status and keep private coordination notes here.</p><form method="post" class="mt-4 space-y-4">{% csrf_token %}{% if form.non_field_errors %}<div class="text-[12px] text-red-700">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div><label class="mb-1.5 block text-[12px] font-bold text-navy" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="mt-1 text-[12px] text-red-700">{{ field.errors }}</div>{% endif %}</div>{% endfor %}<button type="submit" class="w-full rounded-[8px] bg-gold px-4 py-2.5 text-[13px] font-bold text-white hover:bg-gold-hover">Save updates</button></form>{% else %}<p class="mt-2 text-[13px] leading-6 text-slate-500">This account can view booking records but cannot change them.</p>{% if booking.internal_notes %}<div class="mt-4 rounded-[8px] bg-canvas p-3 text-[13px] text-slate-700"><strong>Internal note:</strong><br>{{ booking.internal_notes|linebreaksbr }}</div>{% endif %}{% endif %}
+    <a href="{{ cancel_url }}" class="mt-4 inline-flex text-[13px] font-bold text-gold-text hover:text-gold-hover">&larr; Back to bookings</a>
+  </aside>
+</div>
+{% endblock %}

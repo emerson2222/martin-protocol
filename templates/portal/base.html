@@ -1,0 +1,81 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}{{ page_title|default:'Overview' }} · Martin Protocol Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+</head>
+<body class="portal-shell min-h-screen overflow-x-hidden bg-canvas font-sans text-navy antialiased">
+  <div data-sidebar-backdrop class="fixed inset-0 z-30 hidden bg-navy-dark/60 backdrop-blur-[1px] lg:hidden"></div>
+  <div class="flex min-h-screen">
+    <aside id="portalSidebar" data-sidebar class="portal-sidebar fixed left-0 top-0 z-40 flex h-screen w-[260px] -translate-x-full shrink-0 select-none flex-col justify-between bg-navy text-white transition-transform duration-300 lg:sticky lg:translate-x-0">
+      <div class="flex-1 overflow-y-auto">
+        <a href="/" aria-label="Martin Protocol home" class="portal-brand flex flex-col items-center px-5 pb-5 pt-6 text-center">
+          <img src="{% static 'img/martin-protocol-logo.png' %}" alt="Martin Protocol logo" class="portal-brand-logo h-[58px] w-[66px] object-contain">
+          <span data-brand-copy class="portal-brand-copy mt-1.5 text-[15.5px] font-extrabold uppercase leading-tight tracking-[0.04em] text-gold">MARTIN PROTOCOL</span>
+          <span data-brand-copy class="portal-brand-copy mt-1 text-[10.5px] font-medium tracking-[0.02em] text-slate-300/90">Protocol &bull; Hospitality &bull; Excellence</span>
+        </a>
+        <nav aria-label="Portal navigation" class="space-y-1 px-3">
+          {% include 'portal/nav_item.html' with name='overview' label='Overview' url_name='portal:dashboard' icon='overview' %}
+          {% if can_bookings %}{% include 'portal/nav_item.html' with name='bookings' label='Bookings' url_name='portal:bookings' icon='calendar' badge=new_bookings_count %}{% endif %}
+          {% if can_quotes %}{% include 'portal/nav_item.html' with name='orders' label='Orders & Quotes' url_name='portal:orders' icon='orders' badge=new_quotes_count %}{% endif %}
+          {% if can_inbox %}{% include 'portal/nav_item.html' with name='enquiries' label='Website Enquiries' url_name='portal:enquiries' icon='inbox' %}{% endif %}
+          {% if can_clients %}{% include 'portal/nav_item.html' with name='clients' label='Clients' url_name='portal:clients' icon='clients' %}{% endif %}
+          {% if can_services %}{% include 'portal/nav_item.html' with name='services' label='Services' url_name='portal:services' icon='services' %}{% endif %}
+          {% if can_content %}{% include 'portal/nav_item.html' with name='content' label='Website Content' url_name='portal:content' icon='content' %}{% endif %}
+          {% if can_reports %}{% include 'portal/nav_item.html' with name='reports' label='Reports' url_name='portal:reports' icon='reports' %}{% endif %}
+          {% if can_settings %}{% include 'portal/nav_item.html' with name='settings' label='Settings' url_name='portal:settings' icon='settings' %}{% endif %}
+        </nav>
+      </div>
+      <div class="portal-sidebar-footer relative mx-3 border-t border-navy-border/90 px-2 pb-5 pt-3">
+        <div id="portalAccountMenu" data-profile-menu role="menu" class="portal-account-menu absolute bottom-full left-0 z-50 mb-2 hidden w-[220px] rounded-xl border border-slate-200 bg-white py-1.5 text-navy shadow-card">
+          <div class="border-b border-slate-100 px-4 py-2"><div class="text-[13px] font-bold">{{ portal_user_name }}</div><div class="text-[11.5px] text-slate-500">Authorized staff</div></div>
+          {% if can_settings %}<a role="menuitem" href="{% url 'portal:settings' %}" class="block px-4 py-2 text-[13px] font-medium hover:bg-slate-50">Portal settings</a>{% endif %}
+          <form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button role="menuitem" class="w-full px-4 py-2 text-left text-[13px] font-semibold text-red-600 hover:bg-red-50" type="submit">Sign out</button></form>
+        </div>
+        <button type="button" data-profile-toggle aria-label="Account" title="Account" aria-controls="portalAccountMenu" aria-expanded="false" class="portal-account-toggle flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-left text-[13px] font-semibold text-slate-100 transition-colors hover:bg-navy-light hover:text-white">
+          <svg class="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path stroke-linecap="round" d="M4.5 20c.5-3.4 3.4-5.4 7.5-5.4s7 2 7.5 5.4"/></svg>
+          <span data-account-label>Account</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#E5E9F2] bg-white px-4 sm:px-7">
+        <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+          <button type="button" data-sidebar-toggle aria-label="Open navigation menu" aria-controls="portalSidebar" aria-expanded="false" class="-ml-2 rounded-lg p-2 text-navy transition-colors hover:bg-slate-100 lg:hidden">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <button type="button" data-sidebar-collapse aria-label="Collapse sidebar" aria-controls="portalSidebar" aria-expanded="true" title="Collapse sidebar" class="hidden rounded-lg p-2 text-navy transition-colors hover:bg-slate-100 lg:inline-flex">
+            <svg data-collapse-icon class="h-5 w-5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="hidden h-5 w-px bg-slate-200 sm:inline-block"></span>
+          <span class="truncate text-[15px] font-bold tracking-[-0.01em] text-navy sm:text-[17px]">Martin Protocol Staff Portal</span>
+        </div>
+      </header>
+
+      <section class="portal-titlebar border-b border-slate-200/80 bg-white px-5 py-3.5 sm:px-8 sm:py-4">
+        <div class="mx-auto w-full max-w-[1440px]">
+          <h1 class="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-navy sm:text-[26px]">{{ page_title|default:'Overview' }}</h1>
+        </div>
+      </section>
+
+      {% if messages %}<div class="mx-auto w-full max-w-[1440px] space-y-2 px-5 pt-4 sm:px-8">{% for message in messages %}<div role="status" class="rounded-[9px] border border-gold-infoBorder bg-gold-infoBg px-4 py-3 text-[13px] font-semibold text-navy">{{ message }}</div>{% endfor %}</div>{% endif %}
+      <main class="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-4 py-4 sm:px-8 sm:py-5">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div id="portal-modal-root"></div>
+  <div id="portal-toast-region" class="pointer-events-none fixed right-4 top-20 z-[90] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2" aria-live="polite" aria-atomic="true"></div>
+  <script defer src="{% static 'js/htmx.min.js' %}"></script>
+  <script defer src="{% static 'js/portal.js' %}"></script>
+</body>
+</html>

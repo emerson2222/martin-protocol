@@ -13,6 +13,7 @@ urlpatterns = [
     # Caps admin sign-in attempts per IP, whatever usernames are tried.
     path(settings.ADMIN_URL + "login/", rate_limit("admin-login")(admin.site.login)),
     path(settings.ADMIN_URL, admin.site.urls),
+    path("portal/", include("portal.urls")),
     path("api/", include("bookings.urls")),
     path("", include("website.urls")),
 ]
