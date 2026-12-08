@@ -1,6 +1,7 @@
 import re
 from importlib import import_module
 
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from bookings.models import EventType, StaffRole
@@ -140,3 +141,13 @@ class OccasionGalleryMigrationTests(TestCase):
         )
 
         self.assertEqual(chosen, two_photos.pk)
+
+
+class ServiceUniquenessTests(TestCase):
+    def test_inactive_service_prevents_duplicate_name_in_same_category(self):
+        group = ServiceGroup.objects.create(title="Unique service category")
+        Service.objects.create(group=group, name="Duplicate guard", is_active=False)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Service.objects.create(group=group, name="Duplicate guard", is_active=True)

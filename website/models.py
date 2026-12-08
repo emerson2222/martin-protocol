@@ -182,7 +182,6 @@ class Service(Ordered):
     class Meta(Ordered.Meta):
         constraints = [models.UniqueConstraint(
             fields=("group", "name"), name="unique_service_name_per_group",
-            condition=models.Q(is_active=True),
             violation_error_message="This service already exists in that category.",
         )]
 
