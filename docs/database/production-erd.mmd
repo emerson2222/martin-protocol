@@ -1,0 +1,184 @@
+erDiagram
+    EVENT_TYPE o|--o{ BOOKING : classifies
+    REGION ||--o{ QUOTE_REQUEST : serves
+    QUOTE_REQUEST ||--o{ QUOTE_LINE : contains
+    STAFF_ROLE o|--o{ SERVICE_GROUP : default_for
+    STAFF_ROLE o|--o{ SERVICE : assigned_to
+    SERVICE_GROUP ||--o{ SERVICE : groups
+    EVENT_TYPE o|--o| OCCASION_CARD : represented_by
+    SERVICE_GROUP o|--o{ OCCASION_CARD : opens_gallery_for
+    SERVICE_GROUP o|--o{ GALLERY_IMAGE : organizes
+
+    EVENT_TYPE {
+        bigint id PK
+        varchar name UK
+        int order
+        boolean is_active
+    }
+    REGION {
+        bigint id PK
+        varchar name UK
+        int order
+        boolean is_active
+    }
+    STAFF_ROLE {
+        bigint id PK
+        varchar name UK
+        varchar code UK
+        int hourly_rate
+        smallint default_staff
+        smallint default_hours
+        boolean selected_by_default
+        varchar tooltip
+        int order
+        boolean is_active
+    }
+    BLOCKED_DATE {
+        bigint id PK
+        date date UK
+        varchar reason
+    }
+    BOOKING {
+        bigint id PK
+        varchar reference UK
+        varchar full_name
+        varchar phone
+        varchar email
+        bigint event_type_id FK
+        varchar service_requested
+        date event_date
+        int guests
+        text notes
+        varchar status
+        text internal_notes
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    QUOTE_REQUEST {
+        bigint id PK
+        varchar reference UK
+        varchar full_name
+        varchar email
+        varchar phone
+        text notes
+        date start_date
+        smallint days
+        bigint region_id FK
+        int guests
+        varchar occasion
+        int total_usd
+        int total_rwf
+        varchar status
+        text internal_notes
+        timestamptz created_at
+    }
+    QUOTE_LINE {
+        bigint id PK
+        bigint quote_id FK
+        varchar role_name
+        int hourly_rate
+        int hourly_rate_rwf
+        smallint staff
+        smallint hours
+    }
+    SUBSCRIBER {
+        bigint id PK
+        varchar name
+        varchar email UK
+        boolean is_active
+        timestamptz created_at
+    }
+    SERVICE_GROUP {
+        bigint id PK
+        varchar title
+        text description
+        smallint column
+        bigint default_role_id FK
+        int order
+        boolean is_active
+    }
+    SERVICE {
+        bigint id PK
+        bigint group_id FK
+        bigint role_id FK
+        varchar name
+        varchar occasion
+        int order
+        boolean is_active
+    }
+    OCCASION_CARD {
+        bigint id PK
+        varchar title
+        bigint event_type_id FK
+        bigint gallery_group_id FK
+        boolean is_general
+        varchar image
+        varchar image_url
+        varchar alt_text
+        int order
+        boolean is_active
+    }
+    GALLERY_IMAGE {
+        bigint id PK
+        bigint service_group_id FK
+        varchar image
+        varchar image_url
+        varchar alt_text
+        int order
+        boolean is_active
+    }
+    HERO_IMAGE {
+        bigint id PK
+        varchar image
+        varchar image_url
+        varchar alt_text
+        int order
+        boolean is_active
+    }
+    PARTNER {
+        bigint id PK
+        varchar name
+        varchar logo
+        varchar logo_url
+        smallint text_style
+        int order
+        boolean is_active
+    }
+    SITE_SETTINGS {
+        bigint id PK
+        varchar brand_name
+        varchar seo_title
+        varchar seo_description
+        varchar share_image_url
+        varchar google_site_verification
+        text hero_text
+        text about_text
+        text services_intro
+        text why_intro
+        varchar email
+        varchar phone
+        varchar location
+        varchar x_url
+        varchar linkedin_url
+        varchar instagram_url
+        varchar whatsapp_number
+    }
+    STAT {
+        bigint id PK
+        varchar value
+        varchar label
+        int order
+        boolean is_active
+    }
+    WHY_TILE {
+        bigint id PK
+        varchar kind
+        varchar title
+        text text
+        varchar icon
+        varchar image
+        varchar image_url
+        varchar alt_text
+        int order
+        boolean is_active
+    }

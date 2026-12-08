@@ -3,9 +3,12 @@
 <section class="rounded-[14px] border border-slate-200/80 bg-white p-4 shadow-card sm:p-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <span class="rounded-full bg-canvas px-3 py-1.5 text-[12px] font-semibold text-slate-600">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span>
-    {% if add_url %}<a href="{{ add_url }}" class="inline-flex min-h-[40px] items-center rounded-[8px] bg-gold px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-gold-hover">＋ {{ add_label|default:'Add new' }}</a>{% endif %}
+    <div class="no-print flex flex-wrap items-center gap-2">
+      {% if export_url %}<a href="{{ export_url }}" class="inline-flex min-h-[40px] items-center rounded-[8px] border border-slate-200 px-4 py-2 text-[13px] font-bold text-navy hover:bg-slate-50">Excel</a><button type="button" onclick="window.print()" class="inline-flex min-h-[40px] items-center rounded-[8px] border border-slate-200 px-4 py-2 text-[13px] font-bold text-navy hover:bg-slate-50">Print</button>{% endif %}
+      {% if add_url %}<a href="{{ add_url }}" class="inline-flex min-h-[40px] items-center rounded-[8px] bg-gold px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-gold-hover">＋ {{ add_label|default:'Add new' }}</a>{% endif %}
+    </div>
   </div>
-  <form method="get" class="portal-filter-bar {% if status_choices %}has-status{% else %}is-search-only{% endif %}">
+  <form method="get" class="portal-filter-bar no-print {% if status_choices %}has-status{% else %}is-search-only{% endif %}">
     <label class="portal-filter-field portal-filter-search">
       Search records
       <span class="portal-filter-control-wrap">

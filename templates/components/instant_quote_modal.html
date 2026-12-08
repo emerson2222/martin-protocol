@@ -10,7 +10,7 @@
             <button
         type="button"
         data-action="close"
-        aria-label="Close Instant Quote Modal"
+        aria-label="Close Team Planning Form"
         class="absolute right-5 top-5 w-8 h-8 rounded-full flex items-center justify-center text-warmgray hover:text-obsidian hover:bg-champagne/70 transition-colors cursor-pointer"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -21,7 +21,7 @@
             <div id="quoteStep1">
         <div class="flex flex-wrap items-center justify-between gap-2 pr-8 mb-5">
           <h2 id="quoteModalTitle" class="font-sans text-[26px] sm:text-[30px] font-bold text-obsidian tracking-[-0.01em]">
-            Build an Event Estimate
+            Plan Your Team
           </h2>
           <span id="quoteOccasionBadge" class="hidden font-sans text-[12px] font-bold uppercase tracking-[0.12em] bg-champagne border border-sand text-gold-deep px-3 py-1 rounded-full">
             Conferences
@@ -103,11 +103,11 @@
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M15 4l-8 8 8 8"/></svg>
             </button>
             <h2 class="font-sans text-[26px] sm:text-[30px] font-bold tracking-[-0.01em] text-obsidian">
-              Where should we send your estimate?
+              Where should we send your team plan?
             </h2>
           </div>
           <p class="font-sans text-taupe mt-2 pl-9 text-[14px]" id="quoteStep2Recap">
-            Estimate: RWF 0 / Kigali City / 200 guests
+            Team plan: RWF 0 / Kigali City / 200 guests
           </p>
         </div>
 
@@ -140,7 +140,7 @@
               Back
             </button>
             <button type="submit" class="font-sans bg-espresso hover:bg-obsidian text-ivory uppercase px-7 py-3 rounded-[6px] cursor-pointer text-[14px] font-medium tracking-[0.03em]">
-              Request Estimate <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0 inline-block align-[-1.5px]"><path d="M9 4l8 8-8 8"/></svg>
+              Send Team Plan Request <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0 inline-block align-[-1.5px]"><path d="M9 4l8 8-8 8"/></svg>
             </button>
           </div>
           <p data-form-error role="alert" class="hidden font-sans text-gold-deep font-medium text-[14px]"></p>
@@ -154,7 +154,7 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </span>
         <h2 class="font-sans text-[26px] sm:text-[30px] font-bold tracking-[-0.01em] text-obsidian mt-3">
-          Estimate Request Received
+          Team Plan Request Received
         </h2>
         <p class="font-sans text-taupe mt-2.5 text-[15.5px]" id="quoteStep3Summary">
           Thank you. Our protocol lead will review your request and contact you shortly.
@@ -173,7 +173,7 @@
             <span id="quoteStep3Roles" class="font-sans text-[15.5px] font-medium text-obsidian text-right whitespace-pre-line"></span>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <span class="font-sans text-[14px] font-medium text-warmgray">Estimated total</span>
+            <span class="font-sans text-[14px] font-medium text-warmgray">Team plan total</span>
             <span class="font-sans text-right">
               <span id="quoteStep3Total" class="tabular-nums text-[18px] font-bold text-gold-deep">RWF 0</span>
             </span>

@@ -178,6 +178,13 @@ class Service(Ordered):
     name = models.CharField(max_length=100)
     role = models.ForeignKey("bookings.StaffRole", null=True, blank=True, on_delete=models.SET_NULL)
     occasion = models.CharField(max_length=80, blank=True, help_text="Optional badge in the quote popup.")
+    card_title = models.CharField(
+        max_length=40, blank=True, help_text="Short label shown on the website service card."
+    )
+    card_image = models.ForeignKey(
+        "GalleryImage", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="service_cards", help_text="Gallery image selected for this service card.",
+    )
 
     class Meta(Ordered.Meta):
         constraints = [models.UniqueConstraint(
@@ -192,6 +199,13 @@ class Service(Ordered):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        if self.card_image_id:
+            if not self.card_title.strip():
+                raise ValidationError({"card_title": "Add a short card label before choosing a photo."})
+            if self.card_image.service_group_id != self.group_id:
+                raise ValidationError({"card_image": "Choose a photo from this service category's gallery."})
 
 
 class WhyTile(Ordered, ImageMixin):

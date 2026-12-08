@@ -182,7 +182,7 @@ function proceedToQuoteStep2() {
   const region = document.getElementById('iq_region')?.value || '';
   const daysLabel = quoteState.multiDay ? ` · ${quoteState.days} days` : '';
   const recap = document.getElementById('quoteStep2Recap');
-  if (recap) recap.textContent = 'Estimate: ' + totalText + ' / ' + region + ' / ' + guestsInput.value + ' guests' + daysLabel;
+  if (recap) recap.textContent = 'Team plan: ' + totalText + ' / ' + region + ' / ' + guestsInput.value + ' guests' + daysLabel;
   document.getElementById('quoteStep1')?.classList.add('hidden');
   document.getElementById('quoteStep2')?.classList.remove('hidden');
 }

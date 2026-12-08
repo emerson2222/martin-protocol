@@ -72,6 +72,7 @@ def home(request):
         "hero_images": list(HeroImage.objects.filter(**active)[:4]),
         "partners": Partner.objects.filter(**active),
         "occasions": occasions,
+        "service_cards": service_data.cards,
         "stats": Stat.objects.filter(**active),
         "service_groups": service_data.groups,
         "why_tiles": WhyTile.objects.filter(**active),

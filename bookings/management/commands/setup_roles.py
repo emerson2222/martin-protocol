@@ -22,5 +22,10 @@ class Command(BaseCommand):
             content_type__app_label="bookings",
             codename__in=("view_eventtype", "add_eventtype", "change_eventtype"),
         )
-        editors.permissions.set(list(editor_permissions) + list(event_type_permissions))
+        planning_permissions = Permission.objects.filter(
+            content_type__app_label="bookings",
+            codename__in=("view_staffrole", "add_staffrole", "change_staffrole", "delete_staffrole",
+                          "view_region", "add_region", "change_region", "delete_region"),
+        )
+        editors.permissions.set(list(editor_permissions) + list(event_type_permissions) + list(planning_permissions))
         self.stdout.write(self.style.SUCCESS("Staff groups are ready."))

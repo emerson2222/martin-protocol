@@ -119,3 +119,14 @@ body.portal-shell { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 
     visibility: visible;
   }
 }
+
+@media print {
+  body.portal-shell { background: #fff !important; }
+  .no-print, #portalSidebar, header, .portal-titlebar, #portal-modal-root, #portal-toast-region { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  section, article { break-inside: avoid; box-shadow: none !important; border-color: #bbb !important; }
+  table { width: 100% !important; min-width: 0 !important; font-size: 10pt !important; }
+  th, td { padding: 5pt !important; color: #000 !important; }
+  .overflow-x-auto { overflow: visible !important; }
+  a { color: #000 !important; text-decoration: none !important; }
+}

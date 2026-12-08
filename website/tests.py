@@ -88,6 +88,26 @@ class HomepageSelectorTests(TestCase):
 
 
 class GalleryPageTests(TestCase):
+    def test_configured_service_card_uses_its_selected_photo_and_category_gallery(self):
+        group = ServiceGroup.objects.create(title="Card service category")
+        photo = GalleryImage.objects.create(
+            alt_text="Card gallery photo", image_url="https://example.com/card.jpg", service_group=group,
+        )
+        service = Service.objects.create(group=group, name="Guest reception")
+        service.card_title = "Guest welcome"
+        service.card_image = photo
+        service.full_clean()
+        service.save()
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("Our Services in Action", html)
+        self.assertIn("Guest welcome", html)
+        self.assertIn("Card gallery photo", html)
+        self.assertIn(f'href="/gallery/#gallery-service-{group.pk}"', html)
+        self.assertNotIn("Available Across All Occasions", html)
+
     def test_gallery_rows_show_photos_under_their_active_service_category(self):
         group = ServiceGroup.objects.create(title="Gallery test service")
         event_type = EventType.objects.create(name="Gallery test occasion")

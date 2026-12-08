@@ -1,5 +1,6 @@
 import csv
 import json
+from io import BytesIO
 from functools import wraps
 
 from django.contrib import messages
@@ -14,9 +15,11 @@ from django.forms import modelform_factory
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
+from openpyxl import Workbook
 
-from bookings.models import BlockedDate, Booking, EventType, QuoteRequest, StaffRole
+from bookings.models import BlockedDate, Booking, EventType, QuoteRequest, Region, StaffRole
 from website.models import (GalleryImage, HeroImage, OccasionCard, Partner, Service, ServiceGroup,
                             SiteSettings, Stat, WhyTile)
 
@@ -66,10 +69,13 @@ def render_portal(request, template, context=None):
         "can_services": has_permission(user, "website.view_servicegroup"),
         "can_content": any_permission(user, "website.view_sitesettings", "website.view_galleryimage",
                                        "website.view_heroimage", "website.view_occasioncard",
-                                       "website.view_partner", "website.view_stat", "website.view_whytile"),
+                                       "website.view_partner", "website.view_stat", "website.view_whytile",
+                                       "bookings.add_staffrole", "bookings.change_staffrole",
+                                       "bookings.add_region", "bookings.change_region"),
         "can_reports": any_permission(user, "bookings.view_booking", "bookings.view_quoterequest"),
-        "can_settings": any_permission(user, "website.change_sitesettings", "bookings.view_blockeddate",
-                                        "bookings.add_blockeddate", "bookings.delete_blockeddate"),
+        "can_settings": has_permission(user, "website.change_sitesettings"),
+        "can_blocked_dates": any_permission(user, "bookings.view_blockeddate", "bookings.add_blockeddate",
+                                              "bookings.delete_blockeddate"),
         "new_bookings_count": Booking.objects.filter(status=Booking.Status.NEW).count()
             if has_permission(user, "bookings.view_booking") else 0,
         "new_quotes_count": QuoteRequest.objects.filter(status=QuoteRequest.Status.NEW).count()
@@ -120,7 +126,8 @@ def can_enter_portal(user):
         user, "bookings.view_booking", "bookings.view_quoterequest", "website.view_sitesettings",
         "website.view_galleryimage", "website.view_heroimage", "website.view_occasioncard",
         "website.view_partner", "website.view_stat", "website.view_whytile",
-        "website.view_servicegroup", "bookings.view_eventtype", "bookings.view_blockeddate")
+        "website.view_servicegroup", "bookings.view_eventtype", "bookings.view_blockeddate",
+        "bookings.view_staffrole", "bookings.view_region")
 
 
 @portal_login_required
@@ -143,7 +150,7 @@ def dashboard(request):
             inbox.append({"name": obj.full_name, "contact": f"{obj.email} · {obj.phone}",
                           "summary": obj.occasion or "Staffing quote request", "received": obj.created_at,
                           "status": obj.get_status_display(), "key": obj.status,
-                          "url": reverse("portal:quote_detail", args=[obj.pk]), "kind": "Quote"})
+                          "url": reverse("portal:quote_detail", args=[obj.pk]), "kind": "Team plan"})
     inbox.sort(key=lambda item: item["received"], reverse=True)
     context = {
         "portal_section": "overview",
@@ -196,13 +203,13 @@ def bookings_list(request):
               "delete_url": reverse("portal:booking_delete", args=[obj.pk]) if can_delete else None,
               "target_id": f"booking-{obj.pk}"} for obj in page.object_list]
     return render_portal(request, "portal/list.html", {
-        "portal_section": "bookings", "page_title": "Bookings",
+        "portal_section": "bookings", "page_title": "Booking Requests",
         "page_subtitle": "Review booking requests, client contacts, event dates and notes.",
         "columns": ["Reference", "Client", "Service requested", "Event date", "Status"], "rows": rows,
         "page_obj": page, "search_term": term, "status_choices": Booking.Status.choices,
         "selected_status": status, "add_url": reverse("portal:booking_add")
             if has_permission(request.user, "bookings.add_booking") else None,
-        "add_label": "Add booking",
+        "add_label": "Add booking", "export_url": reverse("portal:export_excel", args=["bookings"]),
     })
 
 
@@ -291,11 +298,12 @@ def quotes_list(request):
              "target_id": f"quote-{obj.pk}"}
             for obj in page.object_list]
     return render_portal(request, "portal/list.html", {
-        "portal_section": "orders", "page_title": "Orders & quote requests",
-        "page_subtitle": "Website staffing quotes, requested dates, and current follow-up status.",
-        "columns": ["Reference", "Client", "Occasion", "Event date", "Estimate", "Status"], "rows": rows,
+        "portal_section": "orders", "page_title": "Team Planning Requests",
+        "page_subtitle": "Review team plans, requested dates, and follow-up status.",
+        "columns": ["Reference", "Client", "Event", "Event date", "Team plan total", "Status"], "rows": rows,
         "page_obj": page, "search_term": term, "status_choices": QuoteRequest.Status.choices,
         "selected_status": status, "add_url": None,
+        "export_url": reverse("portal:export_excel", args=["team-planning"]),
     })
 
 
@@ -314,7 +322,7 @@ def quote_detail(request, pk):
             return redirect("portal:quote_detail", pk=obj.pk)
     return render_portal(request, "portal/quote_detail.html", {
         "portal_section": "orders", "page_title": obj.reference,
-        "page_subtitle": "Quote request and submitted staffing estimate.", "quote": obj,
+        "page_subtitle": "Team plan details and requested staff positions.", "quote": obj,
         "form": form, "can_edit": can_edit, "cancel_url": reverse("portal:orders"),
     })
 
@@ -405,6 +413,7 @@ def clients(request):
         "portal_section": "clients", "page_title": "Client directory",
         "page_subtitle": "A convenient contact list assembled from real booking and quote records.",
         "clients": people, "search_term": term,
+        "export_url": reverse("portal:export_excel", args=["clients"]),
         "directory_note": "Client profiles are summarized from existing requests; the project has no separate client table.",
     })
 
@@ -447,8 +456,15 @@ CONTENT = {
               "fields": ["value", "label", "is_active"],
               "permission_model": "stat", "hint": "Short facts displayed in the About section."},
     "why": {"title": "Why choose us tiles", "model": WhyTile,
-            "fields": ["kind", "title", "text", "icon", "image", "image_url", "alt_text", "is_active"],
-            "permission_model": "whytile", "hint": "Choose a text card or photo tile; the form adjusts to the record type."},
+              "fields": ["kind", "title", "text", "icon", "image", "image_url", "alt_text", "is_active"],
+              "permission_model": "whytile", "hint": "Choose a text card or photo tile; the form adjusts to the record type."},
+    "staff-roles": {"title": "Staff roles", "model": StaffRole,
+                    "fields": ["name", "hourly_rate", "default_staff", "default_hours", "selected_by_default", "tooltip", "is_active"],
+                    "permission_model": "staffrole", "permission_app": "bookings",
+                    "hint": "Add or update positions used for team planning, such as a barista."},
+    "regions": {"title": "Regions", "model": Region, "fields": ["name", "is_active"],
+                "permission_model": "region", "permission_app": "bookings",
+                "hint": "Manage the locations offered in the team planning form."},
 }
 
 
@@ -483,7 +499,9 @@ def _content_queryset(spec):
 def content_home(request):
     if not any_permission(request.user, "website.view_sitesettings", "website.view_galleryimage",
                           "website.view_heroimage", "website.view_occasioncard", "website.view_partner",
-                          "website.view_stat", "website.view_whytile", "website.view_servicegroup"):
+                          "website.view_stat", "website.view_whytile", "website.view_servicegroup",
+                          "bookings.add_staffrole", "bookings.change_staffrole",
+                          "bookings.add_region", "bookings.change_region"):
         raise PermissionDenied
     sections = []
     for slug, spec in CONTENT.items():
@@ -613,7 +631,8 @@ def service_form(request, kind, pk=None):
         model, fields, perm_name = ServiceGroup, ["title", "description", "default_role", "is_active"], "servicegroup"
         title = "service category"
     elif kind == "service":
-        model, fields, perm_name = Service, ["group", "name", "role", "occasion", "is_active"], "service"
+        model, fields, perm_name = Service, ["group", "name", "role", "occasion", "card_title",
+                                             "card_image", "is_active"], "service"
         title = "service"
     else:
         raise PermissionDenied
@@ -628,6 +647,20 @@ def service_form(request, kind, pk=None):
         form.fields["role"].queryset = StaffRole.objects.filter(is_active=True).order_by("order", "pk")
         form.fields["role"].required = False
         form.fields["role"].help_text = "Optional exception; otherwise this service inherits its category's default staff position."
+        group_id = request.POST.get("group") if request.method == "POST" else getattr(obj, "group_id", None)
+        form.fields["card_image"].queryset = (
+            GalleryImage.objects.filter(service_group_id=group_id).select_related("service_group").order_by("order", "pk")
+            if group_id else GalleryImage.objects.none()
+        )
+        form.fields["card_image"].required = False
+        form.fields["card_image"].label = "Card photo (optional)"
+        form.fields["card_image"].help_text = (
+            "Choose a photo from this category's gallery. It stays selected until you change it."
+            if obj else "Save this service first, then edit it to choose a photo from its category's gallery."
+        )
+        form.fields["card_image"].label_from_instance = lambda image: f"{image.alt_text} — {image.service_group.title}"
+        form.fields["card_title"].label = "Short card label"
+        form.fields["card_title"].help_text = "A short name shown on the website card. Required when you choose a photo."
     else:
         form.fields["default_role"].queryset = StaffRole.objects.filter(is_active=True).order_by("order", "pk")
     if request.method == "POST" and form.is_valid():
@@ -713,6 +746,14 @@ def service_group_detail(request, pk):
 
 
 @portal_login_required
+def blocked_dates_redirect(request):
+    if not any_permission(request.user, "bookings.view_blockeddate", "bookings.add_blockeddate",
+                          "bookings.delete_blockeddate"):
+        raise PermissionDenied
+    return redirect(f"{reverse('portal:settings')}#blocked-dates")
+
+
+@portal_login_required
 def settings_view(request):
     can_site = has_permission(request.user, "website.change_sitesettings")
     can_dates_view = has_permission(request.user, "bookings.view_blockeddate")
@@ -752,6 +793,11 @@ def settings_view(request):
         "page_subtitle": "Update public contact details and manage unavailable event dates.",
         "site_form": site_form, "date_form": date_form,
         "blocked_dates": BlockedDate.objects.all() if can_dates_view else [],
+        "confirmed_dates": Booking.objects.filter(
+            status=Booking.Status.CONFIRMED, event_date__gte=timezone.localdate()
+        ).values_list("event_date", flat=True).distinct() if can_dates_view else [],
+        "blocked_dates_export_url": reverse("portal:export_excel", args=["blocked-dates"])
+            if can_dates_view else None,
         "can_dates_view": can_dates_view, "can_dates_add": can_dates_add,
         "can_dates_delete": can_dates_delete, "can_site": can_site,
     })
@@ -802,6 +848,90 @@ def report_csv(request):
     return response
 
 
+def _excel_response(filename, sheet_name, headers, rows):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = sheet_name
+    sheet.append(headers)
+    for row in rows:
+        sheet.append(row)
+        for cell in sheet[sheet.max_row]:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
+                cell.number_format = "@"
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+    for column in sheet.columns:
+        letter = column[0].column_letter
+        max_width = min(max(len(str(cell.value or "")) for cell in column) + 2, 48)
+        sheet.column_dimensions[letter].width = max(max_width, 12)
+    output = BytesIO()
+    workbook.save(output)
+    response = HttpResponse(
+        output.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@portal_login_required
+def export_excel(request, kind):
+    if kind == "bookings":
+        if not has_permission(request.user, "bookings.view_booking"):
+            raise PermissionDenied
+        headers = ["Reference", "Client", "Phone", "Email", "Service requested", "Event date", "Guests", "Status", "Received"]
+        rows = ([obj.reference, obj.full_name, obj.phone, obj.email, obj.service_requested, obj.event_date,
+                 obj.guests, obj.get_status_display(), obj.created_at.isoformat()]
+                for obj in Booking.objects.all())
+        return _excel_response("booking-requests.xlsx", "Booking Requests", headers, rows)
+    if kind == "team-planning":
+        if not has_permission(request.user, "bookings.view_quoterequest"):
+            raise PermissionDenied
+        headers = ["Reference", "Client", "Phone", "Email", "Event date", "Days", "Region", "Guests",
+                   "Team roles", "Estimated total (RWF)", "Status", "Received"]
+        quotes = QuoteRequest.objects.select_related("region").prefetch_related("lines")
+        rows = ([obj.reference, obj.full_name, obj.phone, obj.email, obj.start_date, obj.days, obj.region.name,
+                 obj.guests, "; ".join(f"{line.staff} × {line.role_name} ({line.hours}h)" for line in obj.lines.all()),
+                 obj.total_rwf, obj.get_status_display(), obj.created_at.isoformat()] for obj in quotes)
+        return _excel_response("team-planning-requests.xlsx", "Team Planning", headers, rows)
+    if kind == "clients":
+        if not any_permission(request.user, "bookings.view_booking", "bookings.view_quoterequest"):
+            raise PermissionDenied
+        contacts = {}
+        if has_permission(request.user, "bookings.view_booking"):
+            records = Booking.objects.values("full_name", "email", "phone")
+        else:
+            records = []
+        for obj in records:
+            key = obj["email"].lower()
+            row = contacts.setdefault(key, {"name": obj["full_name"], "email": obj["email"], "phone": obj["phone"], "count": 0})
+            row["count"] += 1
+        if has_permission(request.user, "bookings.view_quoterequest"):
+            for obj in QuoteRequest.objects.values("full_name", "email", "phone"):
+                key = obj["email"].lower()
+                row = contacts.setdefault(key, {"name": obj["full_name"], "email": obj["email"], "phone": obj["phone"], "count": 0})
+                row["count"] += 1
+        headers = ["Client", "Email", "Phone", "Requests"]
+        rows = ([p["name"], p["email"], p["phone"], p["count"]]
+                for p in sorted(contacts.values(), key=lambda p: p["name"].lower()))
+        return _excel_response("clients.xlsx", "Clients", headers, rows)
+    if kind == "blocked-dates":
+        if not has_permission(request.user, "bookings.view_blockeddate"):
+            raise PermissionDenied
+        unavailable = {}
+        for blocked in BlockedDate.objects.all():
+            unavailable[blocked.date] = [blocked.date, "Manual block", blocked.reason]
+        for day in Booking.objects.filter(status=Booking.Status.CONFIRMED, event_date__gte=timezone.localdate()).values_list("event_date", flat=True):
+            if day in unavailable:
+                unavailable[day][1] = "Manual block and confirmed booking"
+            else:
+                unavailable[day] = [day, "Confirmed booking", "Date is unavailable because a booking is confirmed."]
+        rows = (unavailable[day] for day in sorted(unavailable))
+        return _excel_response("blocked-dates.xlsx", "Blocked Dates", ["Date", "Source", "Private note"], rows)
+    raise PermissionDenied
+
+
 @portal_login_required
 def reports(request):
     if not any_permission(request.user, "bookings.view_booking", "bookings.view_quoterequest"):
@@ -812,7 +942,7 @@ def reports(request):
     quote_stats = list(QuoteRequest.objects.values("status").annotate(total=Count("pk")).order_by("status")) if can_quotes else []
     return render_portal(request, "portal/reports.html", {
         "portal_section": "reports", "page_title": "Reports",
-        "page_subtitle": "Simple totals for event requests and staffing quotes, ready for Excel.",
+        "page_subtitle": "Simple totals for booking requests and team planning requests, ready for Excel.",
         "booking_stats": booking_stats, "quote_stats": quote_stats,
         "booking_total": Booking.objects.count() if can_bookings else 0,
         "quote_total": QuoteRequest.objects.count() if can_quotes else 0,

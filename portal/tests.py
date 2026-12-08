@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from io import BytesIO
 
 from django.contrib.auth.models import Group, Permission, User
 from django.core.management import call_command
@@ -6,7 +7,8 @@ from django.db.models import Max
 from django.test import TestCase
 from django.urls import reverse
 
-from bookings.models import BlockedDate, Booking, EventType, QuoteLine, QuoteRequest, Region
+from bookings.models import BlockedDate, Booking, EventType, QuoteLine, QuoteRequest, Region, StaffRole
+from openpyxl import load_workbook
 from website.models import GalleryImage, OccasionCard, Service, ServiceGroup
 
 
@@ -52,6 +54,15 @@ class PortalAccessTests(TestCase):
         self.assertEqual(self.client.get(reverse("portal:orders")).status_code, 200)
         self.assertEqual(self.client.get(reverse("portal:enquiries")).status_code, 200)
         self.assertEqual(self.client.get(reverse("portal:clients")).status_code, 200)
+
+    def test_sidebar_uses_request_names_and_direct_blocked_dates_link(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("portal:bookings"))
+        self.assertContains(response, "Booking Requests")
+        self.assertContains(response, "Team Planning Requests")
+        self.assertNotContains(response, "Website Enquiries</a>")
+        response = self.client.get(reverse("portal:blocked_dates"))
+        self.assertRedirects(response, reverse("portal:settings") + "#blocked-dates", fetch_redirect_response=False)
 
     def test_client_directory_uses_a_contact_table(self):
         self.client.force_login(self.staff)
@@ -125,6 +136,47 @@ class PortalWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         service = Service.objects.get(group=group, name="Guest reception")
         self.assertEqual(service.order, expected_order)
+
+    def test_service_card_photo_is_selected_from_its_own_category_gallery(self):
+        group = ServiceGroup.objects.create(title="Card category")
+        photo = GalleryImage.objects.create(
+            alt_text="Category reception photo", image_url="https://example.test/photo.jpg", service_group=group,
+        )
+        service = Service.objects.create(group=group, name="Guest reception")
+        response = self.client.post(reverse("portal:service_edit", args=[service.pk]), {
+            "group": group.pk, "name": service.name, "role": "", "occasion": "",
+            "card_title": "Guest welcome", "card_image": photo.pk, "is_active": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        service.refresh_from_db()
+        self.assertEqual(service.card_title, "Guest welcome")
+        self.assertEqual(service.card_image_id, photo.pk)
+
+    def test_staff_roles_and_regions_can_be_added_in_website_content(self):
+        role_response = self.client.post(reverse("portal:content_add", args=["staff-roles"]), {
+            "name": "Barista", "hourly_rate": "12000", "default_staff": "1", "default_hours": "5",
+            "selected_by_default": "", "tooltip": "Coffee service", "is_active": "on",
+        })
+        self.assertEqual(role_response.status_code, 302)
+        self.assertTrue(StaffRole.objects.filter(name="Barista").exists())
+        region_response = self.client.post(reverse("portal:content_add", args=["regions"]), {
+            "name": "Northern Province", "is_active": "on",
+        })
+        self.assertEqual(region_response.status_code, 302)
+        self.assertTrue(Region.objects.filter(name="Northern Province").exists())
+
+    def test_booking_excel_keeps_phone_as_text(self):
+        booking = Booking.objects.create(
+            full_name="Excel Contact", phone="+250 788 123 456", email="excel@example.test",
+            event_date=date.today() + timedelta(days=90), guests=100,
+        )
+        response = self.client.get(reverse("portal:export_excel", args=["bookings"]))
+        self.assertEqual(response.status_code, 200)
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        sheet = workbook.active
+        phone_column = [cell.value for cell in sheet[1]].index("Phone") + 1
+        self.assertEqual(sheet.cell(row=2, column=phone_column).value, booking.phone)
+        self.assertEqual(sheet.cell(row=2, column=phone_column).data_type, "s")
 
     def test_duplicate_service_submission_is_not_saved_twice(self):
         group = ServiceGroup.objects.create(title="Guest services")

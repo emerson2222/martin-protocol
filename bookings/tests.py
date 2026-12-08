@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from website.models import SiteSettings
+from website.models import Service, SiteSettings
 
 from .admin import safe_cell
 from .models import BlockedDate, Booking, EventType, QuoteRequest, StaffRole, Subscriber
@@ -25,12 +25,23 @@ def future(days=30):
     STORAGES={"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
               "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
 class Base(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        EventType.objects.get_or_create(name="Test Conference")
+        StaffRole.objects.update_or_create(
+            name="Protocol Officers",
+            defaults={"hourly_rate": 55, "default_staff": 1, "default_hours": 5},
+        )
+        from .models import Region
+        Region.objects.get_or_create(name="Musanze")
+
     def setUp(self):
         cache.clear()
 
     def booking_data(self, **extra):
+        service = Service.objects.filter(is_active=True, group__is_active=True).first()
         return {"full_name": "Claire Uwimana", "phone": "+250 788 123 456", "email": "claire@example.com",
-                "event_type": EventType.objects.first().pk, "event_date": future().isoformat(),
+                "service_requested": str(service.pk), "event_date": future().isoformat(),
                 "guests": 200, **extra}
 
     def quote_data(self, **extra):
@@ -51,7 +62,7 @@ class BookingTests(Base):
 
     def test_bad_input_is_rejected(self):
         for extra in [{"event_date": future(-1).isoformat()}, {"guests": 2}, {"email": "no"},
-                      {"phone": "abc"}, {"event_type": 9999}, {"website_url": "http://spam"}]:
+                      {"phone": "abc"}, {"service_requested": "9999"}, {"website_url": "http://spam"}]:
             with self.subTest(extra=extra):
                 self.assertEqual(self.client.post("/api/bookings/", self.booking_data(**extra)).status_code, 400)
         self.assertEqual(Booking.objects.count(), 0)
@@ -112,7 +123,7 @@ class QuoteTests(Base):
         self.assertEqual(r.status_code, 201)
         self.assertEqual(r.json()["total"], 2 * 5 * 55 * 2)
         StaffRole.objects.update(hourly_rate=99)
-        self.assertEqual(QuoteRequest.objects.get().lines.get().hourly_rate, 55)
+        self.assertEqual(QuoteRequest.objects.get().lines.get().hourly_rate_rwf, 55)
 
     def test_tampered_positions_are_rejected(self):
         role = StaffRole.objects.first().pk
@@ -212,6 +223,10 @@ class SiteAndAdminTests(Base):
         editor_expected |= {
             ("bookings", f"{action}_eventtype") for action in ("view", "add", "change")
         }
+        editor_expected |= {
+            ("bookings", f"{action}_{model}")
+            for model in ("staffrole", "region") for action in ("view", "add", "change", "delete")
+        }
 
         def assigned(group_name):
             return set(Group.objects.get(name=group_name).permissions.values_list(
@@ -223,6 +238,8 @@ class SiteAndAdminTests(Base):
         self.assertEqual({item for item in editor_expected if item[0] == "bookings"}, {
             ("bookings", "view_eventtype"), ("bookings", "add_eventtype"),
             ("bookings", "change_eventtype"),
+            *{("bookings", f"{action}_{model}")
+              for model in ("staffrole", "region") for action in ("view", "add", "change", "delete")},
         })
 
     def test_booking_staff_crud_boundaries_and_custom_actions(self):
