@@ -209,6 +209,9 @@ class SiteAndAdminTests(Base):
             ("website", f"{action}_{model}")
             for model in editor_models for action in ("view", "add", "change", "delete")
         } - {("website", "delete_sitesettings")}
+        editor_expected |= {
+            ("bookings", f"{action}_eventtype") for action in ("view", "add", "change")
+        }
 
         def assigned(group_name):
             return set(Group.objects.get(name=group_name).permissions.values_list(
@@ -217,7 +220,10 @@ class SiteAndAdminTests(Base):
         self.assertEqual(assigned("Booking staff"), booking_expected)
         self.assertEqual(assigned("Content editors"), editor_expected)
         self.assertFalse(any(app == "website" for app, _ in booking_expected))
-        self.assertFalse(any(app == "bookings" for app, _ in editor_expected))
+        self.assertEqual({item for item in editor_expected if item[0] == "bookings"}, {
+            ("bookings", "view_eventtype"), ("bookings", "add_eventtype"),
+            ("bookings", "change_eventtype"),
+        })
 
     def test_booking_staff_crud_boundaries_and_custom_actions(self):
         from django.conf import settings

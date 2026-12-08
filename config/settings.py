@@ -101,29 +101,37 @@ TEMPLATES = [{
     ]},
 }]
 
-# Use Supabase's PostgreSQL connection string (prefer its transaction pooler on Vercel).
-# No SQLite fallback is intentional: a missing URL should fail early, not silently lose data.
+# PostgreSQL remains the production database. SQLite is an opt-in local prototype only.
+LOCAL_SQLITE = env_bool("LOCAL_SQLITE", False)
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-if not DATABASE_URL:
-    raise ImproperlyConfigured("DATABASE_URL is required; configure the Supabase PostgreSQL connection string.")
-if urlparse(DATABASE_URL).scheme not in {"postgres", "postgresql", "postgresql+psycopg"}:
-    raise ImproperlyConfigured("DATABASE_URL must use a PostgreSQL URL; SQLite is not supported.")
-DATABASES = {"default": dj_database_url.parse(
-    DATABASE_URL,
-    conn_max_age=0,
-    conn_health_checks=True,
-    ssl_require=True,
-)}
-DATABASES["default"].setdefault("OPTIONS", {}).update({
-    "connect_timeout": 10,
-    # Keep compatibility with Supabase's transaction pooler and serverless connections.
-    "prepare_threshold": None,
-})
-DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+if LOCAL_SQLITE:
+    if ON_VERCEL:
+        raise ImproperlyConfigured("LOCAL_SQLITE is for local development and cannot be enabled on Vercel.")
+    sqlite_path = Path(os.environ.get("SQLITE_PATH", BASE_DIR / "db.sqlite3")).expanduser()
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": sqlite_path}}
+else:
+    if not DATABASE_URL:
+        raise ImproperlyConfigured("DATABASE_URL is required; configure the Supabase PostgreSQL connection string.")
+    if urlparse(DATABASE_URL).scheme not in {"postgres", "postgresql", "postgresql+psycopg"}:
+        raise ImproperlyConfigured("DATABASE_URL must use PostgreSQL; set LOCAL_SQLITE=1 only for local prototyping.")
+    DATABASES = {"default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0,
+        conn_health_checks=True,
+        ssl_require=True,
+    )}
+    DATABASES["default"].setdefault("OPTIONS", {}).update({
+        "connect_timeout": 10,
+        # Keep compatibility with Supabase's transaction pooler and serverless connections.
+        "prepare_threshold": None,
+    })
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Shared across Vercel function instances via Postgres; create once with createcachetable.
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}}
+# Shared across Vercel function instances via Postgres; local SQLite prototypes use process memory.
+CACHES = ({"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "martin-local"}}
+          if LOCAL_SQLITE else
+          {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}})
 
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",

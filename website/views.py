@@ -1,7 +1,7 @@
 import json
 
 from django.conf import settings
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.templatetags.static import static
@@ -54,15 +54,14 @@ def home(request):
     booking_form = BookingForm()
     active = {"is_active": True}
     occasion_photo_query = GalleryImage.objects.filter(is_active=True).order_by("order", "pk")
-    occasion_groups = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk").prefetch_related(
-        Prefetch("gallery_images", queryset=occasion_photo_query)
-    )
-    occasions = OccasionCard.objects.filter(**active).select_related("role").prefetch_related(
-        Prefetch("gallery_groups", queryset=occasion_groups)
+    occasions = OccasionCard.objects.filter(**active).filter(
+        Q(event_type__is_active=True) | Q(is_general=True)
+    ).select_related("event_type", "gallery_group").prefetch_related(
+        Prefetch("gallery_group__gallery_images", queryset=occasion_photo_query)
     )
     for card in occasions:
-        card.gallery_target_group_id = next(
-            (group.pk for group in card.gallery_groups.all() if group.gallery_images.all()), None
+        card.gallery_target_group_id = (
+            card.gallery_group_id if card.gallery_group and card.gallery_group.gallery_images.all() else None
         )
     return render(request, "website/home.html", {
         "site": site,
@@ -94,7 +93,7 @@ def gallery(request):
     service_data = get_homepage_service_data()
     quote_data = get_homepage_quote_data()
     booking_form = BookingForm()
-    photo_query = GalleryImage.objects.filter(is_active=True).select_related("occasion")
+    photo_query = GalleryImage.objects.filter(is_active=True)
     groups = list(ServiceGroup.objects.filter(is_active=True).prefetch_related(
         Prefetch("gallery_images", queryset=photo_query)
     ))

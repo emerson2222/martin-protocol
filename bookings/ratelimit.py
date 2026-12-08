@@ -13,7 +13,13 @@ from config.utils import client_ip
 def _add(key, amount, limit=None):
     """Update shared counters atomically across Django/Vercel instances."""
     if connection.vendor != "postgresql":
-        raise RuntimeError("Rate-limit counters require PostgreSQL.")
+        if not settings.LOCAL_SQLITE:
+            raise RuntimeError("Rate-limit counters require PostgreSQL outside local SQLite prototypes.")
+        count = cache.get(key, 0)
+        if limit is not None and count + amount > limit:
+            return False
+        cache.set(key, max(count + amount, 0), 3700)
+        return True
     lock_id = int.from_bytes(hashlib.blake2b(key.encode(), digest_size=8).digest(), "big", signed=True)
     with transaction.atomic():
         with connection.cursor() as cursor:

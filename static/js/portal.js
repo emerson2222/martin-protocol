@@ -98,6 +98,20 @@
     region.append(toast);
     window.setTimeout(() => toast.remove(), 4500);
   });
+  document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+      }
+      form.dataset.submitting = 'true';
+      const button = form.querySelector('button[type="submit"], input[type="submit"]');
+      if (button) {
+        button.disabled = true;
+        if (button.tagName === 'BUTTON') button.textContent = 'Saving…';
+      }
+    });
+  });
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1024) setMobileSidebar(false);
   });

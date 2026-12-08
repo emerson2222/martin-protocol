@@ -1,6 +1,6 @@
 # Martin Protocol — Django website
 
-Martin Protocol is a Django 5.2 website for event bookings, quotes, newsletter signups, and editable site content. PostgreSQL is required. The production database is intended to be Supabase; SQLite is not used as a fallback.
+Martin Protocol is a Django 5.2 website for event bookings, quotes, newsletter signups, and editable site content. PostgreSQL is required in production; SQLite is an explicit local-only prototype option and is never selected as an automatic fallback.
 
 ## Local development
 
@@ -18,7 +18,14 @@ Create the environment file and generate a private Django key:
 python setup_env.py
 ```
 
-Set `DATABASE_URL` in `.env` to a PostgreSQL connection string from Supabase. For local schema changes, use a direct or session-pooler connection. The application requires PostgreSQL and will fail at startup if `DATABASE_URL` is missing or points to SQLite.
+For production or Supabase work, set `DATABASE_URL` in `.env` to a PostgreSQL connection string. For local prototyping only, SQLite can be enabled explicitly; there is no implicit database fallback:
+
+```bash
+LOCAL_SQLITE=1 SQLITE_PATH=./local.sqlite3 DEBUG=1 ALLOWED_HOSTS=localhost,127.0.0.1,testserver python manage.py migrate
+LOCAL_SQLITE=1 SQLITE_PATH=./local.sqlite3 DEBUG=1 ALLOWED_HOSTS=localhost,127.0.0.1 python manage.py runserver 127.0.0.1:8000
+```
+
+Set the same variables on each command. `LOCAL_SQLITE=1` is refused on Vercel and must not be used for deployment. The SQLite database is a throwaway local prototype, not a Supabase backup or replacement. Keep SQLite files out of Git.
 
 Initialize the database and start the site:
 
@@ -69,9 +76,9 @@ Vercel deployments must keep `DEBUG` disabled and use HTTPS redirects, secure se
 
 A new request does not block its date. A date shows as unavailable once a booking is **Confirmed** or you add it under **Unavailable dates**. Only one booking per date can be confirmed.
 
-Gallery photos are displayed on `/gallery/` in horizontal rows, one row per active **Service group**. When adding a **Gallery photo**, choose its service group; optionally tag an occasion. Occasion cards are maintained separately under **Occasion cards** and appear on the home page automatically. Set each card's **Gallery group** to control which service row it jumps to. If no group is set on the card, a tagged gallery photo supplies the destination when available.
+Gallery photos are displayed on `/gallery/` in horizontal rows, one row per active **Service group**. Choose one service group when adding a photo. Booking **Event types** are the canonical occasion list and can be added or renamed under **Website Content → Event types & occasion names**; an optional **Occasion card** links an event type to a homepage image. **All Occasions** remains a fixed general-purpose card. Each card can have one optional gallery destination category. Display order is assigned automatically for new items, and the responsive service layout chooses its columns automatically; editors do not need to set either value. Services inherit their staff position from the service category unless a service-specific override is set; rates and defaults remain maintained under **Staff positions & rates**.
 
-Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. Role-backed quote triggers use related role IDs; static navigation/footer presets resolve IDs from each role's read-only stable code, so renaming a staff position does not require template edits. For staff accounts, enable **Staff status** and add only the *Booking staff* or *Content editors* group needed for their duties; do not grant superuser status for routine work. Booking staff can process bookings and quotes but cannot export or edit newsletter subscribers; content editors can manage website content but cannot access booking/customer records or delete the singleton site settings. Re-run `python manage.py setup_roles` after changing the default group permission policy.
+Headings, button labels, drop-down menus, footer link columns, and the closing banner are maintained in `templates/website/sections/` and `templates/components/`. Role-backed quote triggers use related role IDs; static navigation/footer presets resolve IDs from each role's read-only stable code, so renaming a staff position does not require template edits. To manage website content through the portal, an account must have **Staff status** and the *Content editors* group; do not grant superuser status for routine work. Content editors can add and update website content and event types, but cannot access booking/customer records or delete the singleton site settings. Booking staff can process bookings and quotes but cannot edit website content. Re-run `python manage.py setup_roles` after changing the default group permission policy.
 
 ## Email alerts
 
@@ -95,4 +102,4 @@ python manage.py test
 python manage.py check --deploy
 ```
 
-Tests and checks require a configured PostgreSQL `DATABASE_URL`. Before launch, verify real production email and image-upload settings, set the production canonical URL, review the privacy notice and data-protection obligations, and arrange backups for the Supabase database and Storage bucket.
+Run tests and checks with `LOCAL_SQLITE=1` and `SQLITE_PATH` for an isolated local prototype, or with a configured PostgreSQL `DATABASE_URL` for PostgreSQL integration checks. Before production launch, verify real email and image-upload settings, set the production canonical URL, review the privacy notice and data-protection obligations, and arrange backups for the Supabase database and Storage bucket.

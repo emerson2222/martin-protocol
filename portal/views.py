@@ -6,17 +6,17 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import FieldDoesNotExist, PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, models, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.forms import modelform_factory
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from bookings.models import BlockedDate, Booking, QuoteRequest, StaffRole
+from bookings.models import BlockedDate, Booking, EventType, QuoteRequest, StaffRole
 from website.models import (GalleryImage, HeroImage, OccasionCard, Partner, Service, ServiceGroup,
                             SiteSettings, Stat, WhyTile)
 
@@ -120,7 +120,7 @@ def can_enter_portal(user):
         user, "bookings.view_booking", "bookings.view_quoterequest", "website.view_sitesettings",
         "website.view_galleryimage", "website.view_heroimage", "website.view_occasioncard",
         "website.view_partner", "website.view_stat", "website.view_whytile",
-        "website.view_servicegroup", "bookings.view_blockeddate")
+        "website.view_servicegroup", "bookings.view_eventtype", "bookings.view_blockeddate")
 
 
 @portal_login_required
@@ -427,29 +427,45 @@ def services(request):
 
 
 CONTENT = {
+    "event-types": {"title": "Event types & occasion names", "model": EventType,
+                     "fields": ["name", "is_active"], "permission_model": "eventtype",
+                     "permission_app": "bookings",
+                     "hint": "Add or update the event choices used on the website. New items are added to the end automatically."},
     "hero": {"title": "Hero photos", "model": HeroImage,
-             "fields": ["alt_text", "image", "image_url", "order", "is_active"],
+             "fields": ["alt_text", "image", "image_url", "is_active"],
              "permission_model": "heroimage", "hint": "Use a wide landscape photo for the homepage slideshow."},
     "gallery": {"title": "Gallery photos", "model": GalleryImage,
-                "fields": ["alt_text", "image", "image_url", "service_group", "occasion", "order", "is_active"],
+                "fields": ["alt_text", "image", "image_url", "service_group", "is_active"],
                 "permission_model": "galleryimage", "hint": "Choose a service category so the photo appears in the right gallery section."},
     "partners": {"title": "Trusted-by partners", "model": Partner,
-                  "fields": ["name", "logo", "logo_url", "text_style", "order", "is_active"],
+                  "fields": ["name", "logo", "logo_url", "text_style", "is_active"],
                   "permission_model": "partner", "hint": "Partner names can be shown as text when no logo is uploaded."},
     "occasions": {"title": "Occasion cards", "model": OccasionCard,
-                   "fields": ["title", "alt_text", "image", "image_url", "role", "gallery_groups", "order", "is_active"],
-                   "permission_model": "occasioncard", "hint": "Choose one or more gallery categories for occasion-card links."},
+                   "fields": ["event_type", "is_general", "alt_text", "image", "image_url", "gallery_group", "is_active"],
+                   "permission_model": "occasioncard", "hint": "Select the booking event type once, then optionally choose one gallery destination. All Occasions is the fixed general card."},
     "stats": {"title": "About statistics", "model": Stat,
-              "fields": ["value", "label", "order", "is_active"],
+              "fields": ["value", "label", "is_active"],
               "permission_model": "stat", "hint": "Short facts displayed in the About section."},
     "why": {"title": "Why choose us tiles", "model": WhyTile,
-            "fields": ["kind", "title", "text", "icon", "image", "image_url", "alt_text", "order", "is_active"],
+            "fields": ["kind", "title", "text", "icon", "image", "image_url", "alt_text", "is_active"],
             "permission_model": "whytile", "hint": "Choose a text card or photo tile; the form adjusts to the record type."},
 }
 
 
+def _assign_next_order(obj):
+    """Append new ordered records; never disturb an existing item's position."""
+    if obj.pk:
+        return
+    try:
+        obj._meta.get_field("order")
+    except FieldDoesNotExist:
+        return
+    current_max = obj.__class__.objects.aggregate(value=Max("order"))["value"]
+    obj.order = (current_max if current_max is not None else -1) + 1
+
+
 def _content_perm(request, action, spec):
-    perm = f"website.{action}_{spec['permission_model']}"
+    perm = f"{spec.get('permission_app', 'website')}.{action}_{spec['permission_model']}"
     if not has_permission(request.user, perm):
         raise PermissionDenied
 
@@ -457,9 +473,9 @@ def _content_perm(request, action, spec):
 def _content_queryset(spec):
     qs = spec["model"].objects.all()
     if spec["model"] is GalleryImage:
-        qs = qs.select_related("service_group", "occasion")
+        qs = qs.select_related("service_group")
     elif spec["model"] is OccasionCard:
-        qs = qs.prefetch_related("gallery_groups")
+        qs = qs.select_related("event_type", "gallery_group")
     return qs
 
 
@@ -471,7 +487,7 @@ def content_home(request):
         raise PermissionDenied
     sections = []
     for slug, spec in CONTENT.items():
-        perm = f"website.view_{spec['permission_model']}"
+        perm = f"{spec.get('permission_app', 'website')}.view_{spec['permission_model']}"
         if has_permission(request.user, perm):
             sections.append({"title": spec["title"], "url": reverse("portal:content_list", args=[slug]),
                              "count": spec["model"].objects.count(), "hint": spec["hint"]})
@@ -499,14 +515,15 @@ def content_list(request, kind):
                          if isinstance(field, (models.CharField, models.TextField))]
         qs = _queryset_search(qs, search_fields, term) if search_fields else qs.none()
     page = Paginator(qs, 30).get_page(request.GET.get("page"))
-    can_delete = has_permission(request.user, f"website.delete_{spec['permission_model']}")
+    permission_app = spec.get("permission_app", "website")
+    can_delete = has_permission(request.user, f"{permission_app}.delete_{spec['permission_model']}")
     rows = []
     for obj in page.object_list:
         detail = ""
         if isinstance(obj, GalleryImage):
             detail = getattr(obj.service_group, "title", "Unassigned")
         elif isinstance(obj, OccasionCard):
-            detail = ", ".join(obj.gallery_groups.values_list("title", flat=True)) or "No linked categories"
+            detail = getattr(obj.gallery_group, "title", "No gallery destination")
         elif isinstance(obj, WhyTile):
             detail = obj.get_kind_display()
         elif isinstance(obj, HeroImage):
@@ -524,7 +541,7 @@ def content_list(request, kind):
         "portal_section": "content", "page_title": spec["title"], "page_subtitle": spec["hint"],
         "rows": rows, "page_obj": page, "search_term": term, "kind": kind,
         "add_url": reverse("portal:content_add", args=[kind])
-            if has_permission(request.user, f"website.add_{spec['permission_model']}") else None,
+            if has_permission(request.user, f"{permission_app}.add_{spec['permission_model']}") else None,
     })
 
 
@@ -572,12 +589,14 @@ def content_edit(request, kind, pk=None):
     if kind == "gallery":
         form.fields["service_group"].required = True
         form.fields["service_group"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
-        form.fields["occasion"].queryset = OccasionCard.objects.filter(is_active=True).order_by("order", "pk")
     elif kind == "occasions":
-        form.fields["gallery_groups"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
-        form.fields["role"].queryset = StaffRole.objects.filter(is_active=True).order_by("order", "pk")
+        form.fields["event_type"].queryset = EventType.objects.filter(is_active=True).order_by("order", "pk")
+        form.fields["gallery_group"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
     if request.method == "POST" and form.is_valid():
-        saved = form.save()
+        saved = form.save(commit=False)
+        _assign_next_order(saved)
+        saved.save()
+        form.save_m2m()
         messages.success(request, f"{spec['title'].rstrip('s')} saved successfully.")
         return redirect("portal:content_list", kind=kind)
     return render_portal(request, "portal/form.html", {
@@ -591,10 +610,10 @@ def content_edit(request, kind, pk=None):
 @portal_login_required
 def service_form(request, kind, pk=None):
     if kind == "group":
-        model, fields, perm_name = ServiceGroup, ["title", "description", "column", "order", "is_active"], "servicegroup"
+        model, fields, perm_name = ServiceGroup, ["title", "description", "default_role", "is_active"], "servicegroup"
         title = "service category"
     elif kind == "service":
-        model, fields, perm_name = Service, ["group", "name", "role", "occasion", "order", "is_active"], "service"
+        model, fields, perm_name = Service, ["group", "name", "role", "occasion", "is_active"], "service"
         title = "service"
     else:
         raise PermissionDenied
@@ -607,10 +626,22 @@ def service_form(request, kind, pk=None):
     if kind == "service":
         form.fields["group"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
         form.fields["role"].queryset = StaffRole.objects.filter(is_active=True).order_by("order", "pk")
+        form.fields["role"].required = False
+        form.fields["role"].help_text = "Optional exception; otherwise this service inherits its category's default staff position."
+    else:
+        form.fields["default_role"].queryset = StaffRole.objects.filter(is_active=True).order_by("order", "pk")
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"{title.capitalize()} saved successfully.")
-        return redirect("portal:services")
+        saved = form.save(commit=False)
+        _assign_next_order(saved)
+        try:
+            with transaction.atomic():
+                saved.save()
+                form.save_m2m()
+        except IntegrityError:
+            form.add_error("name", "This service already exists in that category.")
+        else:
+            messages.success(request, f"{title.capitalize()} saved successfully.")
+            return redirect("portal:services")
     return render_portal(request, "portal/form.html", {
         "portal_section": "services", "page_title": ("Edit " if obj else "Add ") + title,
         "page_subtitle": "Keep the public service list clear and organized by category.",

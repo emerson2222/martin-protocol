@@ -11,7 +11,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div class="min-w-0">
           <a href="{% url 'portal:group_detail' group.pk %}" class="text-[16px] font-bold text-navy hover:text-gold-text">{{ group.title }}</a>
-          <p class="mt-1 text-[12px] text-slate-500">Column {{ group.column }} · Sort order {{ group.order }} · {% if group.is_active %}Visible{% else %}Hidden{% endif %}</p>
+          <p class="mt-1 text-[12px] text-slate-500">{% if group.is_active %}Visible on the website{% else %}Hidden from the website{% endif %}</p>
           {% if group.description %}<p class="mt-2 max-w-4xl text-[13px] leading-5 text-slate-600">{{ group.description }}</p>{% endif %}
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
@@ -26,8 +26,8 @@
           <tbody class="divide-y divide-slate-100 text-[13px] font-medium text-navy">
             {% for service in group.services.all %}
             <tr id="service-{{ service.pk }}" class="transition-colors hover:bg-slate-50">
-              <td class="px-2 py-3 font-semibold md:px-3">{{ service.name }}{% if service.role %}<span class="mt-0.5 block text-[10px] font-medium leading-4 text-slate-500 md:hidden">{{ service.role }}</span>{% endif %}</td>
-              <td class="hidden px-3 py-3 md:table-cell">{% if service.role %}{{ service.role }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+              <td class="px-2 py-3 font-semibold md:px-3">{{ service.name }}{% if service.effective_role %}<span class="mt-0.5 block text-[10px] font-medium leading-4 text-slate-500 md:hidden">{{ service.effective_role }}</span>{% endif %}</td>
+              <td class="hidden px-3 py-3 md:table-cell">{% if service.effective_role %}{{ service.effective_role }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
               <td class="whitespace-nowrap px-2 py-3 md:px-3"><span class="inline-flex rounded-full px-2 py-1 text-[10px] font-bold sm:text-[11px] {% if service.is_active %}bg-[#DCFCE7] text-[#15803D]{% else %}bg-slate-100 text-slate-600{% endif %}">{% if service.is_active %}Visible{% else %}Hidden{% endif %}</span></td>
               <td class="whitespace-nowrap px-2 py-3 text-right md:px-3"><div class="flex justify-end gap-3">{% if can_change_service %}<a href="{% url 'portal:service_edit' service.pk %}" class="text-[11px] font-bold text-gold-text hover:text-gold-hover sm:text-[12px]">Edit</a>{% endif %}{% if can_delete_service %}<a href="{% url 'portal:service_delete' service.pk %}" hx-get="{% url 'portal:service_delete' service.pk %}" hx-target="#portal-modal-root" hx-swap="innerHTML" class="text-[11px] font-bold text-red-700 hover:underline sm:text-[12px]">Delete</a>{% endif %}{% if not can_change_service and not can_delete_service %}<span class="text-slate-400">—</span>{% endif %}</div></td>
             </tr>

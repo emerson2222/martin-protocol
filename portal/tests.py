@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 from django.contrib.auth.models import Group, Permission, User
 from django.core.management import call_command
+from django.db.models import Max
 from django.test import TestCase
 from django.urls import reverse
 
@@ -40,6 +41,8 @@ class PortalAccessTests(TestCase):
         user.groups.add(Group.objects.get(name="Content editors"))
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("portal:content")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portal:content_list", args=["event-types"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portal:content_add", args=["event-types"])).status_code, 200)
         self.assertEqual(self.client.get(reverse("portal:bookings")).status_code, 403)
 
     def test_dashboard_and_main_collections_render_for_staff(self):
@@ -115,12 +118,40 @@ class PortalWorkflowTests(TestCase):
 
     def test_add_service_to_existing_category(self):
         group = ServiceGroup.objects.create(title="Guest services")
+        expected_order = (Service.objects.aggregate(value=Max("order"))["value"] or 0) + 1
         response = self.client.post(reverse("portal:service_add"), {
-            "group": group.pk, "name": "Guest reception", "role": "", "occasion": "",
-            "order": 1, "is_active": "on",
+            "group": group.pk, "name": "Guest reception", "role": "", "occasion": "", "is_active": "on",
         })
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(Service.objects.filter(group=group, name="Guest reception").exists())
+        service = Service.objects.get(group=group, name="Guest reception")
+        self.assertEqual(service.order, expected_order)
+
+    def test_duplicate_service_submission_is_not_saved_twice(self):
+        group = ServiceGroup.objects.create(title="Guest services")
+        payload = {"group": group.pk, "name": "Guest reception", "role": "", "occasion": "", "is_active": "on"}
+        first = self.client.post(reverse("portal:service_add"), payload)
+        self.assertEqual(first.status_code, 302)
+        second = self.client.post(reverse("portal:service_add"), payload)
+        self.assertEqual(second.status_code, 200)
+        self.assertContains(second, "already exists in that category")
+        self.assertEqual(Service.objects.filter(group=group, name="Guest reception").count(), 1)
+
+    def test_owner_can_add_event_type_and_sort_fields_are_hidden(self):
+        group_response = self.client.get(reverse("portal:group_add"))
+        service_response = self.client.get(reverse("portal:service_add"))
+        event_response = self.client.get(reverse("portal:content_add", args=["event-types"]))
+        self.assertNotIn("order", group_response.context["form"].fields)
+        self.assertNotIn("column", group_response.context["form"].fields)
+        self.assertNotIn("order", service_response.context["form"].fields)
+        self.assertNotIn("order", event_response.context["form"].fields)
+
+        expected_order = (EventType.objects.aggregate(value=Max("order"))["value"] or 0) + 1
+        response = self.client.post(reverse("portal:content_add", args=["event-types"]), {
+            "name": "Community gathering", "is_active": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        event_type = EventType.objects.get(name="Community gathering")
+        self.assertEqual(event_type.order, expected_order)
 
     def test_gallery_form_requires_a_service_category(self):
         existing_photos = GalleryImage.objects.count()
@@ -179,7 +210,8 @@ class PortalDeletionTests(TestCase):
                                             service_group=group)
         card = OccasionCard.objects.create(title="Conference", alt_text="Conference photo",
                                            image_url="https://example.test/card.jpg")
-        card.gallery_groups.add(group)
+        card.gallery_group = group
+        card.save()
         url = reverse("portal:group_delete", args=[group.pk])
 
         response = self.client.get(url, **self.htmx())
@@ -194,7 +226,7 @@ class PortalDeletionTests(TestCase):
         photo.refresh_from_db()
         self.assertIsNone(photo.service_group_id)
         card.refresh_from_db()
-        self.assertEqual(card.gallery_groups.count(), 0)
+        self.assertIsNone(card.gallery_group_id)
 
     def test_quote_delete_removes_attached_lines_only_after_post(self):
         region = Region.objects.create(name="Quote Delete")

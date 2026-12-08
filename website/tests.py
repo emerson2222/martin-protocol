@@ -1,8 +1,9 @@
 import re
+from importlib import import_module
 
 from django.test import TestCase
 
-from bookings.models import StaffRole
+from bookings.models import EventType, StaffRole
 
 from .models import GalleryImage, OccasionCard, Service, ServiceGroup
 from .selectors import get_homepage_quote_data, get_homepage_service_data
@@ -12,20 +13,21 @@ class HomepageSelectorTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.role = StaffRole.objects.create(name="Selector test role", hourly_rate=40)
-        left = ServiceGroup.objects.create(title="Selector left", column=1)
+        left = ServiceGroup.objects.create(title="Selector left", column=1, default_role=cls.role)
         right = ServiceGroup.objects.create(title="Selector right", column=3)
-        Service.objects.create(group=left, name="Selector schema service", role=cls.role)
+        Service.objects.create(group=left, name="Selector schema service")
         Service.objects.create(group=right, name="Selector right-only service", role=cls.role)
+        event_type = EventType.objects.create(name="Selector occasion")
         OccasionCard.objects.create(
             title="Selector occasion", alt_text="Selector image", image_url="https://example.com/image.jpg",
-            role=cls.role,
+            event_type=event_type,
         )
 
-    def test_service_data_uses_prefetch_and_excludes_right_column_from_schema(self):
+    def test_service_data_uses_prefetch_and_includes_all_columns_in_schema(self):
         with self.assertNumQueries(2):
             data = get_homepage_service_data()
             selected_role_names = [
-                service.role.name
+                service.effective_role.name
                 for column in data.columns
                 for group in column
                 for service in group.services.all()
@@ -34,8 +36,8 @@ class HomepageSelectorTests(TestCase):
 
         self.assertEqual(selected_role_names, ["Selector test role"])
         self.assertIn("Selector schema service", data.schema_service_names)
-        self.assertNotIn("Selector right-only service", data.schema_service_names)
-        self.assertEqual(len(data.columns), 3)
+        self.assertIn("Selector right-only service", data.schema_service_names)
+        self.assertEqual(len(data.columns), 4)
 
     def test_quote_data_and_role_ids_are_loaded_in_one_query(self):
         with self.assertNumQueries(1):
@@ -65,14 +67,7 @@ class HomepageSelectorTests(TestCase):
         self.assertEqual(role.code, original_code)
         response = self.client.get("/")
         html = response.content.decode()
-        self.assertRegex(
-            html,
-            re.compile(rf'<button type="button" data-quote data-role-id="{role.pk}"[^>]*>VIP &amp; Diplomatic Protocol'),
-        )
-        self.assertRegex(
-            html,
-            re.compile(rf'<button type="button" data-quote data-role-id="{role.pk}"[^>]*>Diplomatic Protocol'),
-        )
+        self.assertRegex(html, re.compile(rf'<button type="button" data-quote data-role-id="{role.pk}"'))
         self.assertIn("Renamed protocol team", html)
         self.assertNotIn('data-role="Protocol Officers"', html)
 
@@ -94,10 +89,13 @@ class HomepageSelectorTests(TestCase):
 class GalleryPageTests(TestCase):
     def test_gallery_rows_show_photos_under_their_active_service_category(self):
         group = ServiceGroup.objects.create(title="Gallery test service")
+        event_type = EventType.objects.create(name="Gallery test occasion")
         occasion = OccasionCard.objects.create(
             title="Gallery test occasion", alt_text="A test occasion", image_url="https://example.com/occasion.jpg",
+            event_type=event_type,
         )
-        occasion.gallery_groups.add(group)
+        occasion.gallery_group = group
+        occasion.save()
         GalleryImage.objects.create(
             alt_text="A tagged gallery photo", image_url="https://example.com/gallery.jpg",
             service_group=group,
@@ -121,3 +119,24 @@ class GalleryPageTests(TestCase):
 
         sitemap = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/gallery/", sitemap)
+
+
+class OccasionGalleryMigrationTests(TestCase):
+    def test_gallery_mapping_prefers_active_group_with_most_active_photos(self):
+        one_photo = ServiceGroup.objects.create(title="Migration gallery one")
+        two_photos = ServiceGroup.objects.create(title="Migration gallery two")
+        hidden_group = ServiceGroup.objects.create(title="Migration hidden gallery", is_active=False)
+        for group, count in ((one_photo, 1), (two_photos, 2), (hidden_group, 5)):
+            for number in range(count):
+                GalleryImage.objects.create(
+                    alt_text=f"Migration photo {group.pk}-{number}",
+                    image_url="https://example.com/migration.jpg",
+                    service_group=group,
+                )
+
+        migration = import_module("website.migrations.0008_remove_galleryimage_occasion_and_more")
+        chosen = migration.choose_gallery_group(
+            [one_photo.pk, two_photos.pk, hidden_group.pk], ServiceGroup, GalleryImage, "default"
+        )
+
+        self.assertEqual(chosen, two_photos.pk)

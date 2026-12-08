@@ -18,5 +18,9 @@ class Command(BaseCommand):
         editor_codes.remove("delete_sitesettings")
         editor_permissions = Permission.objects.filter(
             content_type__app_label="website", codename__in=editor_codes)
-        editors.permissions.set(editor_permissions)
+        event_type_permissions = Permission.objects.filter(
+            content_type__app_label="bookings",
+            codename__in=("view_eventtype", "add_eventtype", "change_eventtype"),
+        )
+        editors.permissions.set(list(editor_permissions) + list(event_type_permissions))
         self.stdout.write(self.style.SUCCESS("Staff groups are ready."))

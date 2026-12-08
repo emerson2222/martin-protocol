@@ -49,18 +49,17 @@ class GalleryImageAdmin(OrderedAdmin):
 
 @admin.register(OccasionCard)
 class OccasionCardAdmin(OrderedAdmin):
-    list_display = ["title", "mapped_service_groups", "order", "is_active"]
-    fields = ["title", "alt_text", "image", "image_url", "role", "gallery_groups", "order", "is_active"]
-    filter_horizontal = ["gallery_groups"]
+    list_display = ["title", "event_type", "gallery_group", "order", "is_active"]
+    fields = ["event_type", "is_general", "alt_text", "image", "image_url",
+              "gallery_group", "order", "is_active"]
 
-    @admin.display(description="Gallery services")
-    def mapped_service_groups(self, obj):
-        return ", ".join(obj.gallery_groups.order_by("order", "pk").values_list("title", flat=True))
-
-    def formfield_for_manytomany(self, db_field, request, **kwargs):
-        if db_field.name == "gallery_groups":
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "gallery_group":
             kwargs["queryset"] = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
-        return super().formfield_for_manytomany(db_field, request, **kwargs)
+        elif db_field.name == "event_type":
+            from bookings.models import EventType
+            kwargs["queryset"] = EventType.objects.filter(is_active=True).order_by("order", "pk")
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 @admin.register(WhyTile)
@@ -75,5 +74,5 @@ class ServiceInline(admin.TabularInline):
 
 @admin.register(ServiceGroup)
 class ServiceGroupAdmin(OrderedAdmin):
-    list_display = ["title", "column", "order", "is_active"]
+    list_display = ["title", "default_role", "column", "order", "is_active"]
     inlines = [ServiceInline]

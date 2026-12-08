@@ -23,7 +23,7 @@ def get_homepage_service_data() -> HomepageServiceData:
     groups = list(ServiceGroup.objects.filter(is_active=True).prefetch_related(
         Prefetch(
             "services",
-            queryset=Service.objects.filter(is_active=True).select_related("role"),
+            queryset=Service.objects.filter(is_active=True).select_related("role", "group__default_role"),
         )
     ))
     groups = [group for group in groups if group.services.all()]

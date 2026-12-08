@@ -3,7 +3,7 @@
 <section class="mx-auto max-w-4xl rounded-[14px] border border-slate-200/80 bg-white p-4 shadow-card sm:p-7">
   {% if cancel_url %}<div class="flex justify-end border-b border-slate-100 pb-4"><a href="{{ cancel_url }}" class="inline-flex min-h-[38px] items-center rounded-[8px] border border-slate-200 px-4 py-2 text-[13px] font-semibold text-navy transition-colors hover:bg-slate-50">&larr; Back</a></div>{% endif %}
   {% if current_image %}<div class="mt-4 flex items-center gap-4 rounded-[10px] border border-slate-200 bg-canvas p-3"><img src="{{ current_image }}" alt="Current image preview" class="h-20 w-28 rounded-[6px] object-cover"><span class="text-[12.5px] font-semibold text-slate-600">Current image</span></div>{% endif %}
-  <form method="post" {% if is_multipart %}enctype="multipart/form-data"{% endif %} class="mt-4 space-y-4">
+  <form method="post" data-submit-once {% if is_multipart %}enctype="multipart/form-data"{% endif %} class="mt-4 space-y-4">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">{{ form.non_field_errors }}</div>{% endif %}
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">

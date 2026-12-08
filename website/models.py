@@ -96,11 +96,6 @@ class GalleryImage(Ordered, ImageMixin):
         "ServiceGroup", null=True, blank=True, on_delete=models.SET_NULL, related_name="gallery_images",
         help_text="Choose the service row where this photo should appear.",
     )
-    occasion = models.ForeignKey(
-        "OccasionCard", null=True, blank=True, on_delete=models.SET_NULL, related_name="gallery_images",
-        help_text="Optional occasion for linking this photo to a home-page occasion card.",
-    )
-
     class Meta(Ordered.Meta):
         verbose_name = "Gallery photo"
 
@@ -131,15 +126,25 @@ class Partner(Ordered):
 class OccasionCard(Ordered, ImageMixin):
     title = models.CharField(max_length=60)
     alt_text = models.CharField(max_length=160)
-    role = models.ForeignKey("bookings.StaffRole", null=True, blank=True, on_delete=models.SET_NULL,
-                             help_text="Pre-selected in the quote popup.")
-    gallery_groups = models.ManyToManyField(
-        "ServiceGroup", blank=True, related_name="occasion_cards",
-        help_text="Services whose active gallery photos appear in this occasion's photo row.",
+    event_type = models.OneToOneField(
+        "bookings.EventType", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="homepage_card", help_text="The booking event type represented by this card.",
     )
+    gallery_group = models.ForeignKey(
+        "ServiceGroup", null=True, blank=True, on_delete=models.SET_NULL, related_name="occasion_cards",
+        help_text="Optional gallery row opened when visitors select this card.",
+    )
+    is_general = models.BooleanField(default=False, help_text="Keep this as the fixed All Occasions card.")
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if self.event_type_id:
+            self.title = self.event_type.name
+        elif self.is_general:
+            self.title = "All Occasions"
+        super().save(*args, **kwargs)
 
 
 class Stat(Ordered):
@@ -159,6 +164,10 @@ class ServiceGroup(Ordered):
     column = models.PositiveSmallIntegerField(default=1, choices=[
         (1, "First"), (2, "Second"), (3, "Third"), (4, "Fourth"),
     ])
+    default_role = models.ForeignKey(
+        "bookings.StaffRole", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="default_service_groups", help_text="Default staff position for services in this category.",
+    )
 
     def __str__(self):
         return self.title
@@ -169,6 +178,18 @@ class Service(Ordered):
     name = models.CharField(max_length=100)
     role = models.ForeignKey("bookings.StaffRole", null=True, blank=True, on_delete=models.SET_NULL)
     occasion = models.CharField(max_length=80, blank=True, help_text="Optional badge in the quote popup.")
+
+    class Meta(Ordered.Meta):
+        constraints = [models.UniqueConstraint(
+            fields=("group", "name"), name="unique_service_name_per_group",
+            condition=models.Q(is_active=True),
+            violation_error_message="This service already exists in that category.",
+        )]
+
+    @property
+    def effective_role(self):
+        """Use a service exception when set; otherwise inherit the category's default role."""
+        return self.role or self.group.default_role
 
     def __str__(self):
         return self.name
