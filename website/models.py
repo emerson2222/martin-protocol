@@ -123,30 +123,6 @@ class Partner(Ordered):
         return self.logo.url if self.logo else self.logo_url
 
 
-class OccasionCard(Ordered, ImageMixin):
-    title = models.CharField(max_length=60)
-    alt_text = models.CharField(max_length=160)
-    event_type = models.OneToOneField(
-        "bookings.EventType", null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="homepage_card", help_text="The booking event type represented by this card.",
-    )
-    gallery_group = models.ForeignKey(
-        "ServiceGroup", null=True, blank=True, on_delete=models.SET_NULL, related_name="occasion_cards",
-        help_text="Optional gallery row opened when visitors select this card.",
-    )
-    is_general = models.BooleanField(default=False, help_text="Keep this as the fixed All Occasions card.")
-
-    def __str__(self):
-        return self.title
-
-    def save(self, *args, **kwargs):
-        if self.event_type_id:
-            self.title = self.event_type.name
-        elif self.is_general:
-            self.title = "All Occasions"
-        super().save(*args, **kwargs)
-
-
 class Stat(Ordered):
     value = models.CharField(max_length=30)
     label = models.CharField(max_length=100)

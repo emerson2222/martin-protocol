@@ -7,9 +7,9 @@ from django.db.models import Max
 from django.test import TestCase
 from django.urls import reverse
 
-from bookings.models import BlockedDate, Booking, EventType, QuoteLine, QuoteRequest, Region, StaffRole
+from bookings.models import BlockedDate, Booking, QuoteLine, QuoteRequest, Region, StaffRole
 from openpyxl import load_workbook
-from website.models import GalleryImage, OccasionCard, Service, ServiceGroup
+from website.models import GalleryImage, Service, ServiceGroup
 
 
 class PortalAccessTests(TestCase):
@@ -43,8 +43,8 @@ class PortalAccessTests(TestCase):
         user.groups.add(Group.objects.get(name="Content editors"))
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("portal:content")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("portal:content_list", args=["event-types"])).status_code, 200)
-        self.assertEqual(self.client.get(reverse("portal:content_add", args=["event-types"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portal:content_list", args=["event-types"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("portal:content_add", args=["event-types"])).status_code, 403)
         self.assertEqual(self.client.get(reverse("portal:bookings")).status_code, 403)
 
     def test_dashboard_and_main_collections_render_for_staff(self):
@@ -98,10 +98,9 @@ class PortalWorkflowTests(TestCase):
         self.client.force_login(self.staff)
 
     def test_booking_status_and_internal_note_update(self):
-        event_type = EventType.objects.create(name="Conference")
         booking = Booking.objects.create(
             full_name="Sample Guest", phone="+250 788 000 000", email="guest@example.test",
-            event_type=event_type, service_requested="Guest reception", event_date=date.today() + timedelta(days=40),
+            occasion="Conference", service_requested="Guest reception", event_date=date.today() + timedelta(days=40),
             guests=120,
         )
         response = self.client.post(reverse("portal:booking_detail", args=[booking.pk]), {
@@ -188,22 +187,15 @@ class PortalWorkflowTests(TestCase):
         self.assertContains(second, "already exists in that category")
         self.assertEqual(Service.objects.filter(group=group, name="Guest reception").count(), 1)
 
-    def test_owner_can_add_event_type_and_sort_fields_are_hidden(self):
+    def test_booking_form_accepts_event_label_and_sort_fields_are_hidden(self):
         group_response = self.client.get(reverse("portal:group_add"))
         service_response = self.client.get(reverse("portal:service_add"))
-        event_response = self.client.get(reverse("portal:content_add", args=["event-types"]))
+        booking_response = self.client.get(reverse("portal:booking_add"))
         self.assertNotIn("order", group_response.context["form"].fields)
         self.assertNotIn("column", group_response.context["form"].fields)
         self.assertNotIn("order", service_response.context["form"].fields)
-        self.assertNotIn("order", event_response.context["form"].fields)
-
-        expected_order = (EventType.objects.aggregate(value=Max("order"))["value"] or 0) + 1
-        response = self.client.post(reverse("portal:content_add", args=["event-types"]), {
-            "name": "Community gathering", "is_active": "on",
-        })
-        self.assertEqual(response.status_code, 302)
-        event_type = EventType.objects.get(name="Community gathering")
-        self.assertEqual(event_type.order, expected_order)
+        self.assertIn("occasion", booking_response.context["form"].fields)
+        self.assertContains(booking_response, "Event or occasion")
 
     def test_gallery_form_requires_a_service_category(self):
         existing_photos = GalleryImage.objects.count()
@@ -255,15 +247,11 @@ class PortalDeletionTests(TestCase):
         self.assertEqual(self.client.post(url).status_code, 403)
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
 
-    def test_category_delete_cascades_services_but_preserves_photos_and_occasion(self):
+    def test_category_delete_cascades_services_but_preserves_photos(self):
         group = ServiceGroup.objects.create(title="Temporary category")
         service = Service.objects.create(group=group, name="Temporary service")
         photo = GalleryImage.objects.create(alt_text="Reception photo", image_url="https://example.test/photo.jpg",
                                             service_group=group)
-        card = OccasionCard.objects.create(title="Conference", alt_text="Conference photo",
-                                           image_url="https://example.test/card.jpg")
-        card.gallery_group = group
-        card.save()
         url = reverse("portal:group_delete", args=[group.pk])
 
         response = self.client.get(url, **self.htmx())
@@ -277,8 +265,6 @@ class PortalDeletionTests(TestCase):
         self.assertFalse(Service.objects.filter(pk=service.pk).exists())
         photo.refresh_from_db()
         self.assertIsNone(photo.service_group_id)
-        card.refresh_from_db()
-        self.assertIsNone(card.gallery_group_id)
 
     def test_quote_delete_removes_attached_lines_only_after_post(self):
         region = Region.objects.create(name="Quote Delete")

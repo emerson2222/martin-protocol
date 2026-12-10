@@ -1,7 +1,7 @@
 import json
 
 from django.conf import settings
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.templatetags.static import static
@@ -13,7 +13,7 @@ from bookings.forms import BookingForm
 from bookings.models import Region
 from bookings.services import unavailable_dates
 
-from .models import GalleryImage, HeroImage, OccasionCard, Partner, ServiceGroup, SiteSettings, Stat, WhyTile
+from .models import GalleryImage, HeroImage, Partner, ServiceGroup, SiteSettings, Stat, WhyTile
 from .selectors import get_homepage_quote_data, get_homepage_service_data
 
 
@@ -53,16 +53,6 @@ def home(request):
     quote_data = get_homepage_quote_data()
     booking_form = BookingForm()
     active = {"is_active": True}
-    occasion_photo_query = GalleryImage.objects.filter(is_active=True).order_by("order", "pk")
-    occasions = OccasionCard.objects.filter(**active).filter(
-        Q(event_type__is_active=True) | Q(is_general=True)
-    ).select_related("event_type", "gallery_group").prefetch_related(
-        Prefetch("gallery_group__gallery_images", queryset=occasion_photo_query)
-    )
-    for card in occasions:
-        card.gallery_target_group_id = (
-            card.gallery_group_id if card.gallery_group and card.gallery_group.gallery_images.all() else None
-        )
     return render(request, "website/home.html", {
         "site": site,
         "canonical_url": settings.SITE_URL + "/",
@@ -71,7 +61,6 @@ def home(request):
         "json_ld": structured_data(site, service_data.schema_service_names),
         "hero_images": list(HeroImage.objects.filter(**active)[:4]),
         "partners": Partner.objects.filter(**active),
-        "occasions": occasions,
         "service_cards": service_data.cards,
         "stats": Stat.objects.filter(**active),
         "service_groups": service_data.groups,

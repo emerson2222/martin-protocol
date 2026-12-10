@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponse
 
-from .models import BlockedDate, Booking, EventType, QuoteLine, QuoteRequest, Region, StaffRole, Subscriber
+from .models import BlockedDate, Booking, QuoteLine, QuoteRequest, Region, StaffRole, Subscriber
 
 
 def safe_cell(value):
@@ -27,10 +27,9 @@ def export_csv(filename, fields, queryset):
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     list_display = ["reference", "full_name", "service_requested", "event_date", "guests", "status", "created_at"]
-    list_filter = ["status", "event_type", "event_date"]
+    list_filter = ["status", "occasion", "event_date"]
     search_fields = ["reference", "full_name", "email", "phone"]
     date_hierarchy = "event_date"
-    list_select_related = ["event_type"]
     readonly_fields = ["reference", "created_at", "updated_at"]
     actions = ["confirm", "mark_contacted", "cancel", "export"]
 
@@ -68,7 +67,7 @@ class BookingAdmin(admin.ModelAdmin):
     @admin.action(description="Export to CSV", permissions=["export"])
     def export(self, request, queryset):
         return export_csv("bookings", ["reference", "status", "full_name", "email", "phone",
-                                       "service_requested", "event_type",
+                                       "service_requested", "occasion",
                                        "event_date", "guests", "notes", "created_at"], queryset)
 
     def has_export_permission(self, request):
@@ -129,7 +128,6 @@ class OptionAdmin(admin.ModelAdmin):
     list_editable = ["order", "is_active"]
 
 
-admin.site.register(EventType, OptionAdmin)
 admin.site.register(Region, OptionAdmin)
 
 

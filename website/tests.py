@@ -4,9 +4,9 @@ from importlib import import_module
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from bookings.models import EventType, StaffRole
+from bookings.models import StaffRole
 
-from .models import GalleryImage, OccasionCard, Service, ServiceGroup
+from .models import GalleryImage, Service, ServiceGroup
 from .selectors import get_homepage_quote_data, get_homepage_service_data
 
 
@@ -18,11 +18,6 @@ class HomepageSelectorTests(TestCase):
         right = ServiceGroup.objects.create(title="Selector right", column=3)
         Service.objects.create(group=left, name="Selector schema service")
         Service.objects.create(group=right, name="Selector right-only service", role=cls.role)
-        event_type = EventType.objects.create(name="Selector occasion")
-        OccasionCard.objects.create(
-            title="Selector occasion", alt_text="Selector image", image_url="https://example.com/image.jpg",
-            event_type=event_type,
-        )
 
     def test_service_data_uses_prefetch_and_includes_all_columns_in_schema(self):
         with self.assertNumQueries(2):
@@ -55,7 +50,7 @@ class HomepageSelectorTests(TestCase):
         html = response.content.decode()
         self.assertIn(f'data-role-id="{self.role.pk}"', html)
         self.assertIn("Selector schema service", html)
-        self.assertIn("Selector occasion", html)
+        self.assertNotIn("Available Across All Occasions", html)
         self.assertNotIn('data-role="', html)
 
     def test_static_navigation_and_footer_triggers_survive_role_rename(self):
@@ -110,13 +105,6 @@ class GalleryPageTests(TestCase):
 
     def test_gallery_rows_show_photos_under_their_active_service_category(self):
         group = ServiceGroup.objects.create(title="Gallery test service")
-        event_type = EventType.objects.create(name="Gallery test occasion")
-        occasion = OccasionCard.objects.create(
-            title="Gallery test occasion", alt_text="A test occasion", image_url="https://example.com/occasion.jpg",
-            event_type=event_type,
-        )
-        occasion.gallery_group = group
-        occasion.save()
         GalleryImage.objects.create(
             alt_text="A tagged gallery photo", image_url="https://example.com/gallery.jpg",
             service_group=group,
@@ -132,10 +120,10 @@ class GalleryPageTests(TestCase):
         self.assertContains(gallery_response, "Martin Protocol")
 
         home_html = self.client.get("/").content.decode()
-        self.assertIn("Available Across All Occasions", home_html)
-        self.assertIn("grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5", home_html)
+        self.assertNotIn("Available Across All Occasions", home_html)
         self.assertNotIn("occasion-photo-rail", home_html)
-        self.assertIn(f'href="/gallery/#gallery-service-{group.pk}"', home_html)
+        self.assertIn("A tagged gallery photo", home_html)
+        self.assertNotIn(f'href="/gallery/#gallery-service-{group.pk}"', home_html)
         self.assertNotIn('data-occasion="Gallery test occasion"', home_html)
 
         sitemap = self.client.get("/sitemap.xml").content.decode()

@@ -7,7 +7,7 @@
       <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Email</span><a class="font-semibold text-navy underline decoration-gold/60 underline-offset-2" href="mailto:{{ booking.email }}">{{ booking.email }}</a></div>
       <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Phone</span><a class="font-semibold text-navy underline decoration-gold/60 underline-offset-2" href="tel:{{ booking.phone }}">{{ booking.phone }}</a></div>
       <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Event date</span><span class="font-bold text-navy">{{ booking.event_date|date:'l, j F Y' }}</span></div>
-      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Event type</span><span class="font-bold text-navy">{{ booking.event_type|default:'Not specified' }}</span></div>
+      <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Event or occasion</span><span class="font-bold text-navy">{{ booking.occasion|default:'Not specified' }}</span></div>
       <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Service requested</span><span class="font-bold text-navy">{{ booking.service_requested|default:'Not specified' }}</span></div>
       <div><span class="block text-[11.5px] font-semibold uppercase text-slate-500">Guests</span><span class="font-bold text-navy">{{ booking.guests }}</span></div>
     </div>

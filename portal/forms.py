@@ -41,14 +41,14 @@ class PortalAuthenticationForm(StyledFormMixin, AuthenticationForm):
 
 
 class BookingCreateForm(StyledFormMixin, forms.ModelForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        from bookings.models import EventType
-        self.fields["event_type"].queryset = EventType.objects.filter(is_active=True).order_by("order", "pk")
+    occasion = forms.CharField(
+        required=False, max_length=80, label="Event or occasion",
+        help_text="For example: conference, wedding, gala, or official gathering.",
+    )
 
     class Meta:
         model = Booking
-        fields = ["full_name", "phone", "email", "event_type", "service_requested", "event_date", "guests", "notes"]
+        fields = ["full_name", "phone", "email", "occasion", "service_requested", "event_date", "guests", "notes"]
         widgets = {"event_date": forms.DateInput(attrs={"type": "date"}), "notes": forms.Textarea(attrs={"rows": 3})}
 
 

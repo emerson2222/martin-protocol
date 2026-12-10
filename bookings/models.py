@@ -36,10 +36,6 @@ class Option(models.Model):
         return self.name
 
 
-class EventType(Option):
-    pass
-
-
 class Region(Option):
     pass
 
@@ -94,7 +90,7 @@ class Booking(models.Model):
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=30)
     email = models.EmailField()
-    event_type = models.ForeignKey(EventType, on_delete=models.PROTECT, null=True, blank=True)
+    occasion = models.CharField(max_length=80, blank=True)
     service_requested = models.CharField(max_length=120, blank=True)
     event_date = models.DateField(db_index=True)
     guests = models.PositiveIntegerField(validators=[MinValueValidator(10), MaxValueValidator(20000)])

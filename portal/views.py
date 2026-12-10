@@ -19,8 +19,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from openpyxl import Workbook
 
-from bookings.models import BlockedDate, Booking, EventType, QuoteRequest, Region, StaffRole
-from website.models import (GalleryImage, HeroImage, OccasionCard, Partner, Service, ServiceGroup,
+from bookings.models import BlockedDate, Booking, QuoteRequest, Region, StaffRole
+from website.models import (GalleryImage, HeroImage, Partner, Service, ServiceGroup,
                             SiteSettings, Stat, WhyTile)
 
 from .forms import (BlockedDateForm, BookingCreateForm, BookingUpdateForm, PortalAuthenticationForm,
@@ -68,7 +68,7 @@ def render_portal(request, template, context=None):
         "can_clients": any_permission(user, "bookings.view_booking", "bookings.view_quoterequest"),
         "can_services": has_permission(user, "website.view_servicegroup"),
         "can_content": any_permission(user, "website.view_sitesettings", "website.view_galleryimage",
-                                       "website.view_heroimage", "website.view_occasioncard",
+                                       "website.view_heroimage",
                                        "website.view_partner", "website.view_stat", "website.view_whytile",
                                        "bookings.add_staffrole", "bookings.change_staffrole",
                                        "bookings.add_region", "bookings.change_region"),
@@ -124,9 +124,8 @@ class PortalLoginView(LoginView):
 def can_enter_portal(user):
     return user.is_staff and any_permission(
         user, "bookings.view_booking", "bookings.view_quoterequest", "website.view_sitesettings",
-        "website.view_galleryimage", "website.view_heroimage", "website.view_occasioncard",
-        "website.view_partner", "website.view_stat", "website.view_whytile",
-        "website.view_servicegroup", "bookings.view_eventtype", "bookings.view_blockeddate",
+        "website.view_galleryimage", "website.view_heroimage", "website.view_partner",
+        "website.view_stat", "website.view_whytile", "website.view_servicegroup", "bookings.view_blockeddate",
         "bookings.view_staffrole", "bookings.view_region")
 
 
@@ -137,7 +136,7 @@ def dashboard(request):
         raise PermissionDenied
     can_bookings = has_permission(request.user, "bookings.view_booking")
     can_quotes = has_permission(request.user, "bookings.view_quoterequest")
-    bookings = list(Booking.objects.select_related("event_type")[:5]) if can_bookings else []
+    bookings = list(Booking.objects.all()[:5]) if can_bookings else []
     inbox = []
     if can_bookings:
         for obj in Booking.objects.filter(status__in=[Booking.Status.NEW, Booking.Status.CONTACTED]).order_by("-created_at")[:6]:
@@ -189,7 +188,7 @@ def _queryset_search(qs, search_fields, term):
 
 @permission_required("bookings.view_booking")
 def bookings_list(request):
-    qs = Booking.objects.select_related("event_type").all()
+    qs = Booking.objects.all()
     term = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
     qs = _queryset_search(qs, ("reference", "full_name", "email", "phone", "service_requested"), term)
@@ -238,7 +237,7 @@ def booking_add(request):
 @permission_required("bookings.view_booking")
 @require_http_methods(["GET", "POST"])
 def booking_detail(request, pk):
-    obj = get_object_or_404(Booking.objects.select_related("event_type"), pk=pk)
+    obj = get_object_or_404(Booking, pk=pk)
     can_edit = has_permission(request.user, "bookings.change_booking")
     form = BookingUpdateForm(request.POST or None, instance=obj) if can_edit else None
     if request.method == "POST":
@@ -436,10 +435,6 @@ def services(request):
 
 
 CONTENT = {
-    "event-types": {"title": "Event types & occasion names", "model": EventType,
-                     "fields": ["name", "is_active"], "permission_model": "eventtype",
-                     "permission_app": "bookings",
-                     "hint": "Add or update the event choices used on the website. New items are added to the end automatically."},
     "hero": {"title": "Hero photos", "model": HeroImage,
              "fields": ["alt_text", "image", "image_url", "is_active"],
              "permission_model": "heroimage", "hint": "Use a wide landscape photo for the homepage slideshow."},
@@ -449,9 +444,6 @@ CONTENT = {
     "partners": {"title": "Trusted-by partners", "model": Partner,
                   "fields": ["name", "logo", "logo_url", "text_style", "is_active"],
                   "permission_model": "partner", "hint": "Partner names can be shown as text when no logo is uploaded."},
-    "occasions": {"title": "Occasion cards", "model": OccasionCard,
-                   "fields": ["event_type", "is_general", "alt_text", "image", "image_url", "gallery_group", "is_active"],
-                   "permission_model": "occasioncard", "hint": "Select the booking event type once, then optionally choose one gallery destination. All Occasions is the fixed general card."},
     "stats": {"title": "About statistics", "model": Stat,
               "fields": ["value", "label", "is_active"],
               "permission_model": "stat", "hint": "Short facts displayed in the About section."},
@@ -490,15 +482,13 @@ def _content_queryset(spec):
     qs = spec["model"].objects.all()
     if spec["model"] is GalleryImage:
         qs = qs.select_related("service_group")
-    elif spec["model"] is OccasionCard:
-        qs = qs.select_related("event_type", "gallery_group")
     return qs
 
 
 @portal_login_required
 def content_home(request):
     if not any_permission(request.user, "website.view_sitesettings", "website.view_galleryimage",
-                          "website.view_heroimage", "website.view_occasioncard", "website.view_partner",
+                          "website.view_heroimage", "website.view_partner",
                           "website.view_stat", "website.view_whytile", "website.view_servicegroup",
                           "bookings.add_staffrole", "bookings.change_staffrole",
                           "bookings.add_region", "bookings.change_region"):
@@ -540,8 +530,6 @@ def content_list(request, kind):
         detail = ""
         if isinstance(obj, GalleryImage):
             detail = getattr(obj.service_group, "title", "Unassigned")
-        elif isinstance(obj, OccasionCard):
-            detail = getattr(obj.gallery_group, "title", "No gallery destination")
         elif isinstance(obj, WhyTile):
             detail = obj.get_kind_display()
         elif isinstance(obj, HeroImage):
@@ -582,8 +570,6 @@ def content_delete(request, kind, pk):
     impact_text = "The record will be removed from this website section. This cannot be undone."
     if isinstance(obj, GalleryImage) and obj.service_group_id:
         impact_text += " This photo will no longer appear in its service-category gallery."
-    if isinstance(obj, OccasionCard):
-        impact_text += " Gallery photos and service categories linked to this card will be preserved."
     return _delete_confirmation(
         request, object_label=spec["title"].rstrip("s").lower(),
         confirmation_text=f"Delete “{obj}” from {spec['title'].lower()}?",
@@ -607,9 +593,6 @@ def content_edit(request, kind, pk=None):
     if kind == "gallery":
         form.fields["service_group"].required = True
         form.fields["service_group"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
-    elif kind == "occasions":
-        form.fields["event_type"].queryset = EventType.objects.filter(is_active=True).order_by("order", "pk")
-        form.fields["gallery_group"].queryset = ServiceGroup.objects.filter(is_active=True).order_by("order", "pk")
     if request.method == "POST" and form.is_valid():
         saved = form.save(commit=False)
         _assign_next_order(saved)
@@ -716,13 +699,10 @@ def service_group_delete(request, pk):
                                return_url=reverse("portal:services"))
     services_count = group.services.count()
     photos_count = group.gallery_images.count()
-    occasion_count = group.occasion_cards.count()
     service_label = f"{services_count} service{'s' if services_count != 1 else ''}"
     photo_label = f"{photos_count} gallery photo{'s' if photos_count != 1 else ''}"
-    occasion_label = f"{occasion_count} occasion-card link{'s' if occasion_count != 1 else ''}"
     impact = (f"This also deletes {service_label}. {photo_label} will be kept, but their service category will be "
-              f"cleared. {occasion_label} to this category will be removed; the occasion cards themselves will "
-              "be kept. This cannot be undone.")
+              "cleared. This cannot be undone.")
     return _delete_confirmation(
         request, object_label=f"category {group.title}",
         confirmation_text="This permanently removes the service category from the website.",
@@ -838,7 +818,7 @@ def report_csv(request):
         return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
 
     if has_permission(request.user, "bookings.view_booking"):
-        for obj in Booking.objects.select_related("event_type").all():
+        for obj in Booking.objects.all():
             writer.writerow([safe("Booking"), safe(obj.reference), safe(obj.full_name), safe(obj.email), safe(obj.phone),
                              safe(obj.event_date), safe(obj.service_requested), safe(obj.get_status_display()), safe(obj.created_at)])
     if has_permission(request.user, "bookings.view_quoterequest"):

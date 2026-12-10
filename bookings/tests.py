@@ -13,7 +13,7 @@ from django.utils import timezone
 from website.models import Service, SiteSettings
 
 from .admin import safe_cell
-from .models import BlockedDate, Booking, EventType, QuoteRequest, StaffRole, Subscriber
+from .models import BlockedDate, Booking, QuoteRequest, StaffRole, Subscriber
 
 
 def future(days=30):
@@ -27,7 +27,6 @@ def future(days=30):
 class Base(TestCase):
     @classmethod
     def setUpTestData(cls):
-        EventType.objects.get_or_create(name="Test Conference")
         StaffRole.objects.update_or_create(
             name="Protocol Officers",
             defaults={"hourly_rate": 55, "default_staff": 1, "default_hours": 5},
@@ -212,17 +211,14 @@ class SiteAndAdminTests(Base):
             ("bookings", f"{action}_blockeddate") for action in ("view", "add", "change", "delete")
         }
         booking_expected |= {
-            ("bookings", code) for code in ("add_booking", "view_quoteline", "view_eventtype", "view_region")
+            ("bookings", code) for code in ("add_booking", "view_quoteline", "view_region")
         }
-        editor_models = ("sitesettings", "heroimage", "galleryimage", "partner", "occasioncard", "stat",
+        editor_models = ("sitesettings", "heroimage", "galleryimage", "partner", "stat",
                          "servicegroup", "service", "whytile")
         editor_expected = {
             ("website", f"{action}_{model}")
             for model in editor_models for action in ("view", "add", "change", "delete")
         } - {("website", "delete_sitesettings")}
-        editor_expected |= {
-            ("bookings", f"{action}_eventtype") for action in ("view", "add", "change")
-        }
         editor_expected |= {
             ("bookings", f"{action}_{model}")
             for model in ("staffrole", "region") for action in ("view", "add", "change", "delete")
@@ -236,8 +232,6 @@ class SiteAndAdminTests(Base):
         self.assertEqual(assigned("Content editors"), editor_expected)
         self.assertFalse(any(app == "website" for app, _ in booking_expected))
         self.assertEqual({item for item in editor_expected if item[0] == "bookings"}, {
-            ("bookings", "view_eventtype"), ("bookings", "add_eventtype"),
-            ("bookings", "change_eventtype"),
             *{("bookings", f"{action}_{model}")
               for model in ("staffrole", "region") for action in ("view", "add", "change", "delete")},
         })
