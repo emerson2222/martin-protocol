@@ -1,20 +1,12 @@
 erDiagram
-    EVENT_TYPE o|--o{ BOOKING : classifies
     REGION ||--o{ QUOTE_REQUEST : serves
     QUOTE_REQUEST ||--o{ QUOTE_LINE : contains
     STAFF_ROLE o|--o{ SERVICE_GROUP : default_for
     STAFF_ROLE o|--o{ SERVICE : assigned_to
     SERVICE_GROUP ||--o{ SERVICE : groups
-    EVENT_TYPE o|--o| OCCASION_CARD : represented_by
-    SERVICE_GROUP o|--o{ OCCASION_CARD : opens_gallery_for
     SERVICE_GROUP o|--o{ GALLERY_IMAGE : organizes
+    GALLERY_IMAGE o|--o{ SERVICE : card_photo
 
-    EVENT_TYPE {
-        bigint id PK
-        varchar name UK
-        int order
-        boolean is_active
-    }
     REGION {
         bigint id PK
         varchar name UK
@@ -44,7 +36,7 @@ erDiagram
         varchar full_name
         varchar phone
         varchar email
-        bigint event_type_id FK
+        varchar occasion
         varchar service_requested
         date event_date
         int guests
@@ -101,20 +93,10 @@ erDiagram
         bigint id PK
         bigint group_id FK
         bigint role_id FK
+        bigint card_image_id FK
         varchar name
         varchar occasion
-        int order
-        boolean is_active
-    }
-    OCCASION_CARD {
-        bigint id PK
-        varchar title
-        bigint event_type_id FK
-        bigint gallery_group_id FK
-        boolean is_general
-        varchar image
-        varchar image_url
-        varchar alt_text
+        varchar card_title
         int order
         boolean is_active
     }
