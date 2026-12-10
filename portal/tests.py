@@ -42,9 +42,11 @@ class PortalAccessTests(TestCase):
         user = User.objects.create_user("content-staff", password="local-test-password-123", is_staff=True)
         user.groups.add(Group.objects.get(name="Content editors"))
         self.client.force_login(user)
-        self.assertEqual(self.client.get(reverse("portal:content")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("portal:content_list", args=["event-types"])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("portal:content_add", args=["event-types"])).status_code, 403)
+        content_home = self.client.get(reverse("portal:content"))
+        self.assertEqual(content_home.status_code, 200)
+        self.assertContains(content_home, "Manage the public service list and service cards under Services.")
+        self.assertEqual(self.client.get(reverse("portal:content_list", args=["unknown-section"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("portal:content_add", args=["unknown-section"])).status_code, 403)
         self.assertEqual(self.client.get(reverse("portal:bookings")).status_code, 403)
 
     def test_dashboard_and_main_collections_render_for_staff(self):
